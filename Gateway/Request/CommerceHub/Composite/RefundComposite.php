@@ -21,7 +21,7 @@ use Fiserv\Payments\Logger\MultiLevelLogger;
  */
 class RefundComposite extends ChCompositeBase
 {	
-	const ENDPOINT = "payments/v1/refunds";
+	const ENDPOINT = "/v1/payments/refunds";
 
 	/**
 	 * @var MultiLevelLogger
