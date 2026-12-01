@@ -1158,7 +1158,6 @@
 
 	<virtualType name="FiservCashAppTokenAuthorizeRequest" type="Fiserv\Payments\Gateway\Request\CommerceHub\Composite\TokenAuthComposite">
 		<arguments>
-			<argument name="endpoint" xsi:type="string">v1/payments/authorizations</argument>
 			<argument name="builders" xsi:type="array">
 				<item name="amount" xsi:type="string">Fiserv\Payments\Gateway\Request\CommerceHub\AmountDataBuilder</item>
 				<item name="source" xsi:type="string">Fiserv\Payments\Gateway\Request\CashApp\TokenSourceDataBuilder</item>

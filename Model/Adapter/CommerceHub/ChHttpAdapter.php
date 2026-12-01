@@ -164,7 +164,8 @@ class ChHttpAdapter
 		// Step 3: Critical Recovery (Deal with transaction specific response flows if issue with inquiry occurred)
 		$chargesEndpoint = $this->isOrder ? "checkouts/v1/orders" : "payments/v1/charges";
 		$cancelsEndpoint = $this->isOrder ? self::CANCELS_ENDPOINT_PAYPAL : self::CANCELS_ENDPOINT_COMMERCEHUB;
-		if($endpoint === $chargesEndpoint && $data["transactionDetails"]["captureFlag"] === false)
+		$authorizationsEndpoint = "v1/payments/authorizations";
+		if(($endpoint === $chargesEndpoint || $endpoint === $authorizationsEndpoint) && ($data["transactionDetails"]["captureFlag"] ?? false) === false)
 		{
 			// Attempt cancel transaction of initial Auth
 			$this->logger->logCritical(1, "Auth detected. Attempting to Cancel initial transaction...");

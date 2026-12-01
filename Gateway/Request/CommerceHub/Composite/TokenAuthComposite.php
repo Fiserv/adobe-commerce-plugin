@@ -22,7 +22,7 @@ use Fiserv\Payments\Gateway\Request\CommerceHub\AdditionalDataCommonDataBuilder;
  */
 class TokenAuthComposite extends ChCompositeBase
 {	
-	const ENDPOINT = "payments/v1/charges";
+	const ENDPOINT = "v1/payments/authorizations";
 
 	private $logger;
 	private $chConfig;
