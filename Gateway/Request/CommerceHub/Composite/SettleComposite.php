@@ -22,7 +22,7 @@ use Fiserv\Payments\Logger\MultiLevelLogger;
  */
 class SettleComposite extends ChCompositeBase
 {	
-	const ENDPOINT = "payments/v1/charges";
+	const ENDPOINT = "v1/payments/captures";
 
 	/**
 	 * @var MultiLevelLogger
