@@ -20,7 +20,7 @@ use Fiserv\Payments\Logger\MultiLevelLogger;
  */
 class CancelComposite extends ChCompositeBase
 {	
-	const ENDPOINT = "payments/v1/cancels";
+	const ENDPOINT = "/v1/payments/cancels";
 
 	/**
 	 * @var MultiLevelLogger
