@@ -156,7 +156,6 @@ class CredentialsRequest
         $body = $chResponse->getBody();
         $bodyArray = json_decode($body, true) ?: [];
         $this->logger->logDebug(3, "Credentials Response Status: " . $statusCode);
-        $this->logger->logDebug(3, "Credentials Response Headers:\n" . json_encode($chResponse->getHeaders()));
         $this->logger->logDebug(3, "Credentials Response Body:\n" . json_encode($bodyArray, JSON_PRETTY_PRINT));
         if ($statusCode < 200 || $statusCode >= 300) {
             $this->logger->logError(1, "sessions/create request failure");
