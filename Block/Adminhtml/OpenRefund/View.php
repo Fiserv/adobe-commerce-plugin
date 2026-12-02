@@ -61,22 +61,22 @@ class View extends Template
 	public function getFieldLabels(): array
 	{
 		return [
-			OpenRefund::KEY_ENTITY_ID => 'Entity ID',
-			OpenRefund::KEY_OPEN_REFUND_ID => 'Open Refund ID',
-			OpenRefund::KEY_STATUS => 'Status',
-			OpenRefund::KEY_AMOUNT => 'Amount',
-			OpenRefund::KEY_CURRENCY_CODE => 'Currency Code',
-			OpenRefund::KEY_CUSTOMER_ID => 'Customer',
-			OpenRefund::KEY_REFUND_REASON => 'Refund Reason',
-			OpenRefund::KEY_ORDER_ID => 'Order ID',
-			OpenRefund::KEY_CASE_NUMBER => 'Case Number',
-			OpenRefund::KEY_LINKED_IDENTIFIER => 'Internal Reference',
-			OpenRefund::KEY_CH_REFUND_ID => 'CommerceHub Refund ID',
-			OpenRefund::KEY_ERROR_MESSAGE => 'Error Message',
-			OpenRefund::KEY_NOTES => 'Notes',
-			OpenRefund::KEY_ADMIN_USERNAME => 'Admin Username',
-			OpenRefund::KEY_CREATED_AT => 'Created At',
-			OpenRefund::KEY_UPDATED_AT => 'Updated At'
+			OpenRefund::KEY_ENTITY_ID => __('Entity ID'),
+			OpenRefund::KEY_OPEN_REFUND_ID => __('Open Refund ID'),
+			OpenRefund::KEY_STATUS => __('Status'),
+			OpenRefund::KEY_AMOUNT => __('Amount'),
+			OpenRefund::KEY_CURRENCY_CODE => __('Currency Code'),
+			OpenRefund::KEY_CUSTOMER_ID => __('Customer'),
+			OpenRefund::KEY_REFUND_REASON => __('Refund Reason'),
+			OpenRefund::KEY_ORDER_ID => __('Order ID'),
+			OpenRefund::KEY_CASE_NUMBER => __('Case Number'),
+			OpenRefund::KEY_LINKED_IDENTIFIER => __('Internal Reference'),
+			OpenRefund::KEY_CH_REFUND_ID => __('CommerceHub Refund ID'),
+			OpenRefund::KEY_ERROR_MESSAGE => __('Error Message'),
+			OpenRefund::KEY_NOTES => __('Notes'),
+			OpenRefund::KEY_ADMIN_USERNAME => __('Admin Username'),
+			OpenRefund::KEY_CREATED_AT => __('Created At'),
+			OpenRefund::KEY_UPDATED_AT => __('Updated At')
 		];
 	}
 

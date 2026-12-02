@@ -285,7 +285,7 @@ define([
 		},
 
 		iframeRunFailure: function (message) {
-			this.showError(message || "Card capture failure. Please try again.");
+			this.showError(message || $t('Card capture failure. Please try again.'));
 			this.endIframeFlow();
 			this.updatePlaceOrderState(false);
 		},
@@ -375,7 +375,7 @@ define([
 				}
 			);
 
-			if (!response.ok) throw new Error(`Error retrieving payment token: ${ response.statusText }`);
+			if (!response.ok) throw new Error($t('Error retrieving payment token: %1').replace('%1', response.statusText));
 			
 			const responseBody = await response.json();
 

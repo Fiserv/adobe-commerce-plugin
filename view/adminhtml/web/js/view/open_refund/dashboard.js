@@ -41,7 +41,7 @@ define([
 
 			const updatePaginationInfo = () => {
 				if (totalPages > 0) {
-					$paginationInfoTop.text(currentPage + ' ' + $t('of') + ' ' + totalPages).show();
+					$paginationInfoTop.text($t('%1 of %2').replace('%1', currentPage).replace('%2', totalPages)).show();
 				} else {
 					$paginationInfoTop.hide();
 				}
@@ -69,7 +69,7 @@ define([
 					});
 
 				const $pageInfo = $('<span>')
-					.text(currentPage + ' ' + $t('of') + ' ' + totalPages)
+					.text($t('%1 of %2').replace('%1', currentPage).replace('%2', totalPages))
 					.addClass('or-pagination-info');
 
 				const $nextButton = $('<span>')

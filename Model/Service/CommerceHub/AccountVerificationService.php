@@ -105,7 +105,7 @@ class AccountVerificationService
             $response = $this->httpAdapter->sendRequest($payload, self::VERIFICATION_ENDPOINT);
         } catch (\Throwable $e) {
             $this->logger->logError(2, 'Account verification – HTTP call error: ' . $e->getMessage());
-            return $this->failure('Account verification request failed. Please try again.');
+            return $this->failure((string) __('Account verification request failed. Please try again.'));
         }
 
         return $this->parseResponse($response);

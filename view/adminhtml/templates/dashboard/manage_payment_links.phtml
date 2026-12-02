@@ -210,7 +210,7 @@ $totalPages = $block->getTotalPages();
 <!-- Copy Link Modal -->
 <div id="copy-link-modal" style="display:none;">
     <div class="modal-inner-content">
-        <button type="button" class="modal-close-btn" onclick="closeCopyModal()">×</button>
+        <button type="button" class="modal-close-btn" aria-label="<?= $block->escapeHtmlAttr(__('Close')) ?>" onclick="closeCopyModal()">×</button>
         <div class="modal-success" id="modal-success">
             <?= $block->escapeHtml(__('Link is copied to Clipboard')) ?>
             <img src="<?= $block->escapeHtmlAttr($block->getViewFileUrl('Fiserv_Payments::images/icon-success.svg')) ?>" alt="" width="24" height="24" />

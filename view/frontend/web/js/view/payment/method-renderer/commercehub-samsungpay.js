@@ -93,7 +93,7 @@ define([
 				this.initializedAmount = this.getGrandTotal();
 				this.observeTotals();
 			} catch (error) {
-				this.showError($t('Samsung Pay error: ') + (error?.message || error));
+				this.showError($t('Samsung Pay error: %1').replace('%1', error?.message || error));
 			} finally {
 				fullScreenLoader.stopLoader();
 			}

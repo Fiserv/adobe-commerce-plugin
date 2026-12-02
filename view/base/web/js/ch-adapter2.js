@@ -19,7 +19,7 @@ define([
 	//		b. Public Key generated during initial credentials request
 	//		c. Symmetric Encryption Algorithm generated during initial credentials request
 	return {
-		credentialsErrorMsg: "Oops! Something went wrong...",
+		credentialsErrorMsg: $t('Oops! Something went wrong...'),
 		credentialsUrl: "fiserv/valuelink/getcredentials",
 		clientScriptId: "commercehub",
 		configApiKeyKey: "apiKey",

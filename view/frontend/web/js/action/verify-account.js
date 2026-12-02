@@ -48,7 +48,8 @@ define([
         }).fail(function (xhr) {
             let msg = $t('An error occurred during account verification. Please try again.');
             if (xhr && xhr.statusText) {
-                msg += ' (' + xhr.statusText + ')';
+                msg = $t('An error occurred during account verification. Please try again. (%1)')
+                    .replace('%1', xhr.statusText);
             }
             globalMessageList.addErrorMessage({message: msg});
             deferred.reject(xhr);

@@ -67,7 +67,7 @@ class CancelPaymentLink extends Action implements HttpPostActionInterface
 			}
 
 			$cancelResponse = $this->chAdapter->cancelPaymentLink($merchantId, $terminalId, $referenceTransactionId);
-            $response->setData(['message' => 'Payment link has been cancelled successfully']);
+            $response->setData(['message' => __('Payment link has been cancelled successfully')]);
         } catch (\Exception $e) {
 			$this->logger->logCritical(1, "An error occurred during payment link cancellation");
             $this->logger->logCritical(2, $e);

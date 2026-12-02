@@ -33,15 +33,15 @@ class PaymentLinkErrorResolver
     {
         switch ($failureType) {
             case 'network':
-                return 'We could not reach the payment service while generating your payment link.';
+                return (string) __('We could not reach the payment service while generating your payment link.');
             case 'invalid_input':
-                return 'Some payment link details are invalid or incomplete.';
+                return (string) __('Some payment link details are invalid or incomplete.');
             case 'authentication':
-                return 'We could not authenticate with the payment service.';
+                return (string) __('We could not authenticate with the payment service.');
             case 'server_error':
-                return 'The payment service is temporarily unavailable.';
+                return (string) __('The payment service is temporarily unavailable.');
             default:
-                return 'We are currently unable to generate your payment link.';
+                return (string) __('We are currently unable to generate your payment link.');
         }
     }
 
@@ -53,15 +53,15 @@ class PaymentLinkErrorResolver
     {
         switch ($failureType) {
             case 'network':
-                return 'Please retry in a moment. If this continues, check network connectivity and contact support.';
+                return (string) __('Please retry in a moment. If this continues, check network connectivity and contact support.');
             case 'invalid_input':
-                return 'Please review order details and required fields, then retry the action.';
+                return (string) __('Please review order details and required fields, then retry the action.');
             case 'authentication':
-                return 'Please verify API credentials and merchant configuration, then retry.';
+                return (string) __('Please verify API credentials and merchant configuration, then retry.');
             case 'server_error':
-                return 'Please retry shortly. If the issue persists, contact support with the order number.';
+                return (string) __('Please retry shortly. If the issue persists, contact support with the order number.');
             default:
-                return 'Please retry the action. If the issue persists, contact support.';
+                return (string) __('Please retry the action. If the issue persists, contact support.');
         }
     }
 

@@ -112,12 +112,12 @@ define([
                     this.paymentSessionData = credsResponse["ch_credentials"];
                 } catch (error) {
                     console.log("An error occurred while starting Commercehub payment session: ".concat(error));
-                    this.iframeLoadFailure("Unable to start payment session. Please try again.");
+                    this.iframeLoadFailure($t('Unable to start payment session. Please try again.'));
                     return;
                 }
 
                 if (!this.paymentSessionData) {
-                    this.iframeLoadFailure("Unable to start payment session. Please try again.");
+                    this.iframeLoadFailure($t('Unable to start payment session. Please try again.'));
                     return;
                 }
 
@@ -132,7 +132,7 @@ define([
                 } catch (error) {
                     let errDetail = (error && error.message) ? error.message : String(error);
                     console.error("An error occurred while initializing Commercehub SDK:", error);
-                    this.iframeLoadFailure("Unable to initialize payment: " + errDetail + ". Please try again.");
+                    this.iframeLoadFailure($t('Unable to initialize payment: %1. Please try again.').replace('%1', errDetail));
                     return;
                 }
 
@@ -580,7 +580,7 @@ define([
 				const surchargeDetails = await chIframe.getSurchargeEstimate(this.buildAdminBillingAddress());
 
 				if (surchargeDetails?.error?.length) {
-					this.showError($t('Unable to retrieve surcharge estimate: ') + surchargeDetails.error[0].message);
+					this.showError($t('Unable to retrieve surcharge estimate: %1').replace('%1', surchargeDetails.error[0].message));
 					return;
 				}
 

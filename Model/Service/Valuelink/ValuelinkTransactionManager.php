@@ -186,9 +186,9 @@ class ValuelinkTransactionManager
 				throw new \Exception((string)__('Gift Card response state not recognized as successful:') . ' ' . $valuelinkTransaction->getTransactionState());
 			}
 			
-			$verb = $valuelinkTransaction->getTransactionState() === ValuelinkTransaction::CAPTURED_STATE ? "captured" : "authorized";
+			$verb = $valuelinkTransaction->getTransactionState() === ValuelinkTransaction::CAPTURED_STATE ? __('captured') : __('authorized');
 
-			$order->addStatusHistoryComment("Gift Card " . $verb . " amount of: $" . number_format(round($valuelinkTransaction->getAmount(),2), 2, '.', '') . ". Transaction ID: \"" . $valuelinkTransaction->getTransactionId() . "\"")
+			$order->addStatusHistoryComment((string) __('Gift Card %1 amount of: $%2. Transaction ID: "%3"', $verb, number_format(round($valuelinkTransaction->getAmount(),2), 2, '.', ''), $valuelinkTransaction->getTransactionId()))
 				->setIsCustomerNotified(false);
 
 			$this->logger->logInfo(1, "Transaction success", "Order ID: {$merchantOrderId}");
@@ -263,7 +263,7 @@ class ValuelinkTransactionManager
 				throw new \Exception((string)__('Gift Card response state not recognized as successful:') . ' ' . $cancelTxn->getTransactionState());
 			}
 	
-			$order->addStatusHistoryComment("Gift Card voided amount of: $" . number_format(round($cancelTxn->getAmount(),2), 2, '.', '') . ". Transaction ID: \"" . $cancelTxn->getTransactionId() . "\"")
+			$order->addStatusHistoryComment((string) __('Gift Card voided amount of: $%1. Transaction ID: "%2"', number_format(round($cancelTxn->getAmount(),2), 2, '.', ''), $cancelTxn->getTransactionId()))
 				->setIsCustomerNotified(false);
 
 			$this->logger->logInfo(1, "Transaction success", "Order ID: {$order->getIncrementId()}");
@@ -341,7 +341,7 @@ class ValuelinkTransactionManager
 				throw new \Exception((string)__('Gift Card response state not recognized as successful:') . ' ' . $captureTxn->getTransactionState());
 			}
 	
-			$order->addStatusHistoryComment("Gift Card captured amount of: $" . number_format(round($captureTxn->getAmount(),2), 2, '.', '') . ". Transaction ID: \"" . $captureTxn->getTransactionId() . "\"")
+			$order->addStatusHistoryComment((string) __('Gift Card captured amount of: $%1. Transaction ID: "%2"', number_format(round($captureTxn->getAmount(),2), 2, '.', ''), $captureTxn->getTransactionId()))
 				->setIsCustomerNotified(false);
 
 			$this->logger->logInfo(1, "Transaction success");

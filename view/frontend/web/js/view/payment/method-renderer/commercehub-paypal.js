@@ -107,7 +107,7 @@ define([
                 this.initializedAmount = quote.totals()['grand_total'];
                 this.observeTotals();
             } catch (error) {
-                globalMessageList.addErrorMessage({ message: $t('PayPal credentials error: ') + (error.message || error) });
+                globalMessageList.addErrorMessage({ message: $t('PayPal credentials error: %1').replace('%1', error.message || error) });
                 console.error('[PayPal] Error in initchAdapter:', error);
             } finally {
                 fullScreenLoader.stopLoader();

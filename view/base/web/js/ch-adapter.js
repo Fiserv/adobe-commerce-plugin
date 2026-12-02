@@ -19,7 +19,7 @@ define([
 	//		b. Public Key generated during initial credentials request
 	//		c. Symmetric Encryption Algorithm generated during initial credentials request
 	return {
-		credentialsErrorMsg: "Oops! Something went wrong...",
+		credentialsErrorMsg: $t('Oops! Something went wrong...'),
 		credentialsUrl: "fiserv/commercehub/createsession",
 		// Legacy /credentials endpoint (payments-vas/v1/security/credentials), same one used by
 		// the Valuelink gift card lane. Used for vaulted-card CVV checkouts: CommerceHub rejects

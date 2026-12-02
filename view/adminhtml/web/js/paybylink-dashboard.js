@@ -71,6 +71,15 @@ define(['jquery', 'mage/translate', 'Magento_Ui/js/modal/modal'], function ($, $
         return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
     }
 
+    function statusLabelText(statusCode) {
+        let labels = {
+            unpaid: $t('Unpaid'),
+            paid: $t('Paid'),
+            expired: $t('Expired')
+        };
+        return labels[statusCode] || capitalize(statusCode);
+    }
+
     function pad(number) {
         return number < 10 ? '0' + number : '' + number;
     }
@@ -155,7 +164,7 @@ define(['jquery', 'mage/translate', 'Magento_Ui/js/modal/modal'], function ($, $
 
         rows.forEach(function (row) {
             let statusCode = ((row.status_code || row.status || '') + '').toLowerCase();
-            let statusLabel = escapeHtml(capitalize(statusCode));
+            let statusLabel = escapeHtml(statusLabelText(statusCode));
             let statusHtml = statusCode === 'expired' ? '<span class="status-expired">' + statusLabel + '</span>' : statusLabel;
             let orderCell = row.entity_id
                 ? '<a href="' + escapeHtml(row.view_order_url) + '">' + escapeHtml(row.order) + '</a>'
@@ -188,7 +197,7 @@ define(['jquery', 'mage/translate', 'Magento_Ui/js/modal/modal'], function ($, $
         }
         $paginationControls.append($prevButton);
 
-        let $pageInfo = $('<span>').text(currentPage + ' of ' + totalPages).addClass('pagination-info');
+        let $pageInfo = $('<span>').text($t('%1 of %2').replace('%1', currentPage).replace('%2', totalPages)).addClass('pagination-info');
         $paginationControls.append($pageInfo);
 
         let $nextButton = $('<span>').text('>').addClass('pagination-button').on('click', function () {
@@ -201,7 +210,7 @@ define(['jquery', 'mage/translate', 'Magento_Ui/js/modal/modal'], function ($, $
         }
         $paginationControls.append($nextButton);
 
-        $('#paginationInfoTop').text(currentPage + ' ' + $t('of') + ' ' + totalPages);
+        $('#paginationInfoTop').text($t('%1 of %2').replace('%1', currentPage).replace('%2', totalPages));
     }
 
     function syncFiltersFromInputs() {

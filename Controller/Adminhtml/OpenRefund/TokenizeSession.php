@@ -58,7 +58,7 @@ class TokenizeSession extends Action implements HttpPostActionInterface
             $tokenSource = (string)($tokenResponse['paymentTokens'][0]['tokenSource'] ?? '');
 
             if ($tokenData === '' || $tokenSource === '') {
-                throw new \InvalidArgumentException('Tokenized card data was not returned by Commerce Hub.');
+                throw new \InvalidArgumentException(__('Tokenized card data was not returned by Commerce Hub.')->render());
             }
 
             $vaultPaymentToken = $this->openRefundVaultTokenService->persistTokenizedCard(
@@ -70,7 +70,7 @@ class TokenizeSession extends Action implements HttpPostActionInterface
 
             if ($publicHash === '') {
                 throw new \InvalidArgumentException(
-                    'Stored payment token public hash was not generated.'
+                    __('Stored payment token public hash was not generated.')->render()
                 );
             }
 

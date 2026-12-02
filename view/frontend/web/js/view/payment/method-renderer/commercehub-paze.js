@@ -316,7 +316,7 @@ define([
         handlePazeError: function (error) {
             const message = error?.message || error?.description || error;
             globalMessageList.addErrorMessage({
-                message: $t('Paze payment error: ') + message
+                message: $t('Paze payment error: %1').replace('%1', message)
             });
         },
 
@@ -324,7 +324,7 @@ define([
             console.error('[Paze] Error loading Paze form:', error);
             window.__pazeRenderMode = 'context-failed';
             globalMessageList.addErrorMessage({
-                message: $t('Paze error: ') + (error?.message || error)
+                message: $t('Paze error: %1').replace('%1', error?.message || error)
             });
             fullScreenLoader.stopLoader();
         },

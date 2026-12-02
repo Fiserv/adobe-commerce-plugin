@@ -88,16 +88,18 @@ define([
 			paginationControls.show();
 		}
 
+		const naText = $t('N/A');
+
 		orders.forEach(function (order) {
 			var row = '<tr>' +
-				'<td>' + (order.date_time || 'N/A') + '</td>' +
-				'<td>' + (order.order_increment_id || 'N/A') + '</td>' +
-				'<td>' + (order.customer_name || 'N/A') + '</td>' +
-				'<td>' + (order.order_state || 'N/A') + '</td>' +
-				'<td>' + (order.grandTotal || 'N/A') + '</td>' +
-				'<td>' + (order.approval_status || 'N/A') + '</td>' +
-				'<td>' + (order.remote_ip || 'N/A') + '</td>' +
-				'<td><a href="' + (order.orderViewUrl || '#') + '">View</a></td>' +
+				'<td>' + (order.date_time || naText) + '</td>' +
+				'<td>' + (order.order_increment_id || naText) + '</td>' +
+				'<td>' + (order.customer_name || naText) + '</td>' +
+				'<td>' + (order.order_state || naText) + '</td>' +
+				'<td>' + (order.grandTotal || naText) + '</td>' +
+				'<td>' + (order.approval_status || naText) + '</td>' +
+				'<td>' + (order.remote_ip || naText) + '</td>' +
+				'<td><a href="' + (order.orderViewUrl || '#') + '">' + $t('View') + '</a></td>' +
 				'</tr>';
 			tableBody.append(row);
 		});
@@ -122,15 +124,17 @@ define([
 			paginationControls.show();
 		}
 
+		const naText = $t('N/A');
+
 		transactions.forEach(function (transaction) {
-			var actionURL = transaction.transaction_url ? '<td><a href="' + transaction.transaction_url + '">View</a></td>' : '<td>N/A</td>';
+			var actionURL = transaction.transaction_url ? '<td><a href="' + transaction.transaction_url + '">' + $t('View') + '</a></td>' : '<td>' + naText + '</td>';
 			var row = '<tr>' +
-				'<td>' + (transaction.date_time || 'N/A') + '</td>' +
-				'<td>' + (transaction.transaction_id || 'N/A') + '</td>' +
-				'<td>' + (transaction.transaction_state || 'N/A') + '</td>' +
-				'<td>' + (transaction.approval_status || 'N/A') + '</td>' +
-				'<td>' + (transaction.total_amount || 'N/A') + '</td>' +
-				'<td>' + (transaction.remote_ip || 'N/A') + '</td>' +
+				'<td>' + (transaction.date_time || naText) + '</td>' +
+				'<td>' + (transaction.transaction_id || naText) + '</td>' +
+				'<td>' + (transaction.transaction_state || naText) + '</td>' +
+				'<td>' + (transaction.approval_status || naText) + '</td>' +
+				'<td>' + (transaction.total_amount || naText) + '</td>' +
+				'<td>' + (transaction.remote_ip || naText) + '</td>' +
 				actionURL +
 				'</tr>';
 			tableBody.append(row);
@@ -152,7 +156,7 @@ define([
 		}
 		$paginationControls.append($prevButton);
 
-		var $pageInfo = $('<span>').text(currentPage + ' of ' + totalPages).addClass('pagination-info');
+		var $pageInfo = $('<span>').text($t('%1 of %2').replace('%1', currentPage).replace('%2', totalPages)).addClass('pagination-info');
 		$paginationControls.append($pageInfo);
 
 		var $nextButton = $('<span>').text('>').addClass('pagination-button').on('click', function () {
@@ -166,7 +170,7 @@ define([
 		}
 		$paginationControls.append($nextButton);
 
-		$('#paginationInfoTop').text(currentPage + ' ' + $t('of') + ' ' + totalPages);
+		$('#paginationInfoTop').text($t('%1 of %2').replace('%1', currentPage).replace('%2', totalPages));
 	}
 
 	function changeRowsPerPage() {

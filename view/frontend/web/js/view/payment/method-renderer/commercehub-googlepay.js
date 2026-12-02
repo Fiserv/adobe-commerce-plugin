@@ -109,7 +109,7 @@ define([
                 this.observeTotals();
 
             } catch (error) {
-                this.showError($t('Google Pay error: ') + (error?.message || error));
+                this.showError($t('Google Pay error: %1').replace('%1', error?.message || error));
             } finally {
                 fullScreenLoader.stopLoader();
             }
