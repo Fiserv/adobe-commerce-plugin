@@ -1816,14 +1816,12 @@
 		</arguments>
 	</virtualType>
 
-	<!-- Sale when no authorization exists, otherwise settle the authorization -->
 	<virtualType name="FiservAfterpayCaptureCommand" type="FiservChargesCaptureCommand">
 		<arguments>
 			<argument name="commandPool" xsi:type="object">FiservAfterpayCommandPool</argument>
 		</arguments>
 	</virtualType>
 
-	<!-- Primary transactions complete on v1/sessions/completions; secondary transactions use the shared v1/payments commands -->
 	<virtualType name="FiservAfterpayCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
 		<arguments>
 			<argument name="commands" xsi:type="array">
