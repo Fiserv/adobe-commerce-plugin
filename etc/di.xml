@@ -1810,12 +1810,30 @@
 		</arguments>
 	</virtualType>
 
+	<virtualType name="FiservAfterpayAuthorizeCommand" type="FiservChargesAuthorizeCommand">
+		<arguments>
+			<argument name="handler" xsi:type="object">FiservAfterpaySaleHandler</argument>
+		</arguments>
+	</virtualType>
+
+	<!-- Sale when no authorization exists, otherwise settle the authorization -->
+	<virtualType name="FiservAfterpayCaptureCommand" type="FiservChargesCaptureCommand">
+		<arguments>
+			<argument name="commandPool" xsi:type="object">FiservAfterpayCommandPool</argument>
+		</arguments>
+	</virtualType>
+
+	<!-- Primary transactions complete on v1/sessions/completions; secondary transactions use the shared v1/payments commands -->
 	<virtualType name="FiservAfterpayCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
 		<arguments>
 			<argument name="commands" xsi:type="array">
-				<item name="capture" xsi:type="string">FiservAfterpaySaleCommand</item>
+				<item name="authorize" xsi:type="string">FiservAfterpayAuthorizeCommand</item>
+				<item name="capture" xsi:type="string">FiservAfterpayCaptureCommand</item>
 				<item name="sale" xsi:type="string">FiservAfterpaySaleCommand</item>
-				<item name="refund" xsi:type="string">FiservOrdersRefundCommand</item>
+				<item name="settle" xsi:type="string">FiservChargesSettleCommand</item>
+				<item name="refund" xsi:type="string">FiservChargesRefundCommand</item>
+				<item name="void" xsi:type="string">FiservChargesCancelCommand</item>
+				<item name="cancel" xsi:type="string">FiservChargesCancelCommand</item>
 			</argument>
 		</arguments>
 	</virtualType>
@@ -1836,7 +1854,9 @@
 		<arguments>
 			<argument name="handlers" xsi:type="array">
 				<item name="default" xsi:type="string">FiservAfterpayValueHandler</item>
+				<item name="can_void" xsi:type="string">Fiserv\Payments\Gateway\Config\CanVoidHandler</item>
 				<item name="can_refund" xsi:type="string">Fiserv\Payments\Gateway\Config\CanRefundHandler</item>
+				<item name="can_cancel" xsi:type="string">Fiserv\Payments\Gateway\Config\CanVoidHandler</item>
 			</argument>
 		</arguments>
 	</virtualType>
