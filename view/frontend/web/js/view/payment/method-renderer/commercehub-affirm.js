@@ -27,8 +27,9 @@ define([
 ) {
 	'use strict';
 
-	// Shared across renderer instances: Magento re-creates renderers when the payment method list refreshes.
-	let affirmRenderCount = 0;
+	// Shared across renderer instances: Magento re-creates renderers when the payment method list refreshes,
+	// and overlapping renders would each append an Affirm button.
+	let isInitializingAffirm = false;
 
 	return Component.extend({
 		defaults: {
@@ -46,7 +47,6 @@ define([
 			canDisplayAffirm: ko.observable(false),
 			initializedAmount: 0,
 			reloadOnRender: false,
-			isInitializing: false,
 			reloadTimer: undefined,
 			lastBillingAddressKey: '',
 			lastShippingAddressKey: '',
@@ -213,7 +213,7 @@ define([
 		},
 
 		async initializeAffirm() {
-			if (!this.canDisplayAffirm() || this.isInitializing) {
+			if (!this.canDisplayAffirm() || isInitializingAffirm) {
 				return;
 			}
 
@@ -225,12 +225,11 @@ define([
 				return;
 			}
 
-			this.isInitializing = true;
+			isInitializingAffirm = true;
 			fullScreenLoader.startLoader();
 
-			const buttonTargetId = this.createButtonTarget();
-
 			try {
+				$('#affirm-button-container').empty();
 				const creds = await chSession({ merchantName: config.storeName, paymentCode: this.getCode() });
 
 				if (!creds || !creds.ch_credentials) {
@@ -242,17 +241,13 @@ define([
 				this.paymentPayload.sessionId = creds.ch_credentials.sessionId;
 				await chAdapter.initSdk(config, creds.ch_credentials);
 
-				if (this.isButtonTargetRemoved(buttonTargetId)) {
-					return;
-				}
-
 				const buttonStyle = config.affirmButtonColor || config.affirmButtonStyle || 'default';
 
 				const affirmPayload = {
 					data: {
 						intent: affirmIntent,
 						button: {
-							parentElementId: buttonTargetId,
+							parentElementId: 'affirm-button-container',
 							color: buttonStyle,
 						},
 					},
@@ -278,32 +273,14 @@ define([
 				this.initializedAmount = grandTotal;
 				config.initializedAmount = grandTotal;
 			} catch (error) {
-				// A superseded render fails once its target is removed; the newer render reports its own errors.
-				if (!this.isButtonTargetRemoved(buttonTargetId)) {
-					globalMessageList.addErrorMessage({
-						message: $t('Error during Affirm checkout')
-					});
-				}
+				globalMessageList.addErrorMessage({
+					message: $t('Error during Affirm checkout')
+				});
 			} finally {
-				this.isInitializing = false;
+				// eslint-disable-next-line require-atomic-updates -- Releases the lock this call acquired.
+				isInitializingAffirm = false;
 				fullScreenLoader.stopLoader();
 			}
-		},
-
-		/**
-		 * Each render gets its own target inside the container, so a superseded render can never add a second button.
-		 */
-		createButtonTarget() {
-			affirmRenderCount += 1;
-			const targetId = `affirm-button-container-${affirmRenderCount}`;
-
-			$('#affirm-button-container').empty().append($('<div>', { id: targetId }));
-
-			return targetId;
-		},
-
-		isButtonTargetRemoved(targetId) {
-			return !document.querySelector(`#${targetId}`);
 		},
 
 		getCustomerEmail() {
