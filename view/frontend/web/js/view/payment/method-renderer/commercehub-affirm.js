@@ -29,7 +29,7 @@ define([
 
 	// Shared across renderer instances: Magento re-creates renderers when the payment method list refreshes,
 	// and overlapping renders would each append an Affirm button.
-	let isInitializingAffirm = false;
+	const affirmInitState = { isInitializing: false };
 
 	return Component.extend({
 		defaults: {
@@ -213,7 +213,7 @@ define([
 		},
 
 		async initializeAffirm() {
-			if (!this.canDisplayAffirm() || isInitializingAffirm) {
+			if (!this.canDisplayAffirm() || affirmInitState.isInitializing) {
 				return;
 			}
 
@@ -225,7 +225,7 @@ define([
 				return;
 			}
 
-			isInitializingAffirm = true;
+			affirmInitState.isInitializing = true;
 			fullScreenLoader.startLoader();
 
 			try {
@@ -278,7 +278,7 @@ define([
 				});
 			} finally {
 				// eslint-disable-next-line require-atomic-updates -- Releases the lock this call acquired.
-				isInitializingAffirm = false;
+				affirmInitState.isInitializing = false;
 				fullScreenLoader.stopLoader();
 			}
 		},
