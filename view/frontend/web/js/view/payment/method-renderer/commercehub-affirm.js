@@ -27,6 +27,9 @@ define([
 ) {
 	'use strict';
 
+	// Shared across renderer instances: Magento re-creates renderers when the payment method list refreshes.
+	let affirmRenderCount = 0;
+
 	return Component.extend({
 		defaults: {
 			template: 'Fiserv_Payments/payment/commercehub/affirm-form',
@@ -53,6 +56,7 @@ define([
 
 		initialize() {
 			this._super();
+			this.affirmSubscriptions = [];
 			this.observeBillingAddress();
 			this.observeShippingAddress();
 			this.observeTotals();
@@ -86,7 +90,7 @@ define([
 		},
 
 		observeBillingAddress() {
-			quote.billingAddress.subscribe((address) => {
+			this.affirmSubscriptions.push(quote.billingAddress.subscribe((address) => {
 				this.isPlaceOrderActionAllowed(Boolean(address));
 
 				const currentKey = this.getBillingAddressKey(address);
@@ -95,7 +99,7 @@ define([
 					this.lastBillingAddressKey = currentKey;
 					this.scheduleAffirmReload();
 				}
-			});
+			}));
 		},
 
 		observeShippingAddress() {
@@ -103,7 +107,7 @@ define([
 				return;
 			}
 
-			quote.shippingAddress.subscribe((address) => {
+			this.affirmSubscriptions.push(quote.shippingAddress.subscribe((address) => {
 				this.updateAffirmAvailability();
 				const currentKey = this.getBillingAddressKey(address);
 
@@ -111,7 +115,7 @@ define([
 					this.lastShippingAddressKey = currentKey;
 					this.scheduleAffirmReload();
 				}
-			});
+			}));
 		},
 
 		observeTotals() {
@@ -120,7 +124,7 @@ define([
 			}
 
 			this.hasTotalsObserver = true;
-			quote.totals.subscribe((totals) => {
+			this.affirmSubscriptions.push(quote.totals.subscribe((totals) => {
 				if (!totals) {
 					return;
 				}
@@ -137,7 +141,7 @@ define([
 				) {
 					location.reload();
 				}
-			});
+			}));
 		},
 
 		getBillingAddressKey(address) {
@@ -171,6 +175,28 @@ define([
 			});
 		},
 
+		/**
+		 * Called by Magento's payment list before it destroys this renderer. A renderer left subscribed keeps
+		 * reloading Affirm alongside its replacement and renders a second button.
+		 */
+		disposeSubscriptions() {
+			this._super();
+			for (const subscription of this.affirmSubscriptions) {
+				subscription.dispose();
+			}
+
+			this.affirmSubscriptions = [];
+
+			if (this.localeSubscription) {
+				this.localeSubscription.dispose();
+				this.localeSubscription = undefined;
+			}
+
+			clearTimeout(this.reloadTimer);
+			this.reloadTimer = undefined;
+			$(document).off('click.fiservAffirm');
+		},
+
 		scheduleAffirmReload() {
 			if (this.getCode() !== this.isChecked() || !this.canDisplayAffirm()) {
 				return;
@@ -202,8 +228,9 @@ define([
 			this.isInitializing = true;
 			fullScreenLoader.startLoader();
 
+			const buttonTargetId = this.createButtonTarget();
+
 			try {
-				$('#affirm-button-container').empty();
 				const creds = await chSession({ merchantName: config.storeName, paymentCode: this.getCode() });
 
 				if (!creds || !creds.ch_credentials) {
@@ -215,13 +242,17 @@ define([
 				this.paymentPayload.sessionId = creds.ch_credentials.sessionId;
 				await chAdapter.initSdk(config, creds.ch_credentials);
 
+				if (this.isButtonTargetRemoved(buttonTargetId)) {
+					return;
+				}
+
 				const buttonStyle = config.affirmButtonColor || config.affirmButtonStyle || 'default';
 
 				const affirmPayload = {
 					data: {
 						intent: affirmIntent,
 						button: {
-							parentElementId: 'affirm-button-container',
+							parentElementId: buttonTargetId,
 							color: buttonStyle,
 						},
 					},
@@ -247,13 +278,32 @@ define([
 				this.initializedAmount = grandTotal;
 				config.initializedAmount = grandTotal;
 			} catch (error) {
-				globalMessageList.addErrorMessage({
-					message: $t('Error during Affirm checkout')
-				});
+				// A superseded render fails once its target is removed; the newer render reports its own errors.
+				if (!this.isButtonTargetRemoved(buttonTargetId)) {
+					globalMessageList.addErrorMessage({
+						message: $t('Error during Affirm checkout')
+					});
+				}
 			} finally {
 				this.isInitializing = false;
 				fullScreenLoader.stopLoader();
 			}
+		},
+
+		/**
+		 * Each render gets its own target inside the container, so a superseded render can never add a second button.
+		 */
+		createButtonTarget() {
+			affirmRenderCount += 1;
+			const targetId = `affirm-button-container-${affirmRenderCount}`;
+
+			$('#affirm-button-container').empty().append($('<div>', { id: targetId }));
+
+			return targetId;
+		},
+
+		isButtonTargetRemoved(targetId) {
+			return !document.querySelector(`#${targetId}`);
 		},
 
 		getCustomerEmail() {
