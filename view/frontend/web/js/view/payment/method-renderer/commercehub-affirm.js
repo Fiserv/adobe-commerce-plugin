@@ -123,6 +123,8 @@ define([
 					return;
 				}
 
+				this.updateAffirmAvailability();
+
 				const grandTotal = totals.grand_total;
 
 				if (
@@ -338,7 +340,9 @@ define([
 		},
 
 		updateAffirmAvailability() {
-			const shouldDisplay = !this.isVirtualQuote() && this.hasAvailableShippingAddress();
+			const shouldDisplay = !this.isVirtualQuote() &&
+				this.hasAvailableShippingAddress() &&
+				this.meetsVirtualCardMinimumTotal();
 
 			this.canDisplayAffirm(shouldDisplay);
 
@@ -348,14 +352,35 @@ define([
 			}
 		},
 
+		getVirtualCardConfig() {
+			return globalThis.checkoutConfig && globalThis.checkoutConfig.payment ?
+				globalThis.checkoutConfig.payment[this.virtualCardCode] :
+				undefined;
+		},
+
+		/**
+		 * When Virtual Card is enabled, Affirm is only offered at or above its minimum order total.
+		 * Compares the base grand total, matching Magento's server-side min_order_total check.
+		 */
+		meetsVirtualCardMinimumTotal() {
+			const config = this.getVirtualCardConfig();
+
+			if (!config || !config.isActive || !config.minOrderTotal) {
+				return true;
+			}
+
+			const totals = quote.totals && quote.totals();
+			const baseGrandTotal = totals ? Number(totals.base_grand_total) : Number.NaN;
+
+			return baseGrandTotal >= config.minOrderTotal;
+		},
+
 		/**
 		 * Affirm Virtual Card has no renderer of its own: the shopper uses the Affirm button, and the
 		 * order is placed under the Virtual Card method when it is enabled for the store.
 		 */
 		getPlaceOrderMethodCode() {
-			const config = globalThis.checkoutConfig && globalThis.checkoutConfig.payment ?
-				globalThis.checkoutConfig.payment[this.virtualCardCode] :
-				undefined;
+			const config = this.getVirtualCardConfig();
 
 			return config && config.isActive ? this.virtualCardCode : this.getCode();
 		},
