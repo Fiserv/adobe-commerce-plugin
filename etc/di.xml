@@ -1481,6 +1481,7 @@
 				<item name="can_cancel" xsi:type="string">Fiserv\Payments\Gateway\Config\CanVoidHandler</item>
 				<item name="can_capture_partial" xsi:type="string">FiservAffirmVirtualCardOwnConfigValueHandler</item>
 				<item name="can_refund_partial_per_invoice" xsi:type="string">FiservAffirmVirtualCardOwnConfigValueHandler</item>
+				<item name="min_order_total" xsi:type="string">FiservAffirmVirtualCardOwnConfigValueHandler</item>
 			</argument>
 		</arguments>
 	</virtualType>

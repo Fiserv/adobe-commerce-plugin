@@ -406,6 +406,7 @@
 				<can_void>1</can_void>
 				<order_status>pending</order_status>
 				<group>fiserv_group</group>
+				<min_order_total>50</min_order_total>
 			</fiserv_affirm_virtual_card>
 			<fiserv_samsung_pay>
 				<active>1</active>
