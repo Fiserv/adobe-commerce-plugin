@@ -6,6 +6,8 @@ define([
     'Fiserv_Payments/js/ch-adapter',
     'Fiserv_Payments/js/action/create-commercehub-enriched-session',
     'Magento_Checkout/js/model/quote',
+    'Magento_Checkout/js/checkout-data',
+    'Magento_Checkout/js/action/select-payment-method',
     'ko',
     'mage/translate'
 ], function (
@@ -16,6 +18,8 @@ define([
     chAdapter,
     chSession,
     quote,
+    checkoutData,
+    selectPaymentMethodAction,
     ko,
     $t
 ) {
@@ -334,6 +338,17 @@ define([
                     is_active_payment_token_enabler: Boolean(this.canSave && this.savePaymentMethod())
                 }
             };
+        },
+
+        /**
+         * getData() reports the vault code when a saved token is selected; selecting the radio must still
+         * set this method on the quote, or isChecked() never matches getCode() and the form stays collapsed.
+         */
+        selectPaymentMethod: function () {
+            selectPaymentMethodAction(Object.assign(this.getData(), { method: this.getCode() }));
+            checkoutData.setSelectedPaymentMethod(this.item.method);
+
+            return true;
         },
 
         getCode: function () {
