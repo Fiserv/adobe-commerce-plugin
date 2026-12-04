@@ -8,6 +8,7 @@ define([
 	'Fiserv_Payments/js/model/locale-observer',
 	'Magento_Checkout/js/model/quote',
 	'Magento_Checkout/js/checkout-data',
+	'Magento_Checkout/js/action/select-payment-method',
 	'ko',
 	'mage/translate',
 ], function (
@@ -20,10 +21,15 @@ define([
 	localeObserver,
 	quote,
 	checkoutData,
+	selectPaymentMethodAction,
 	ko,
 	$t,
 ) {
 	'use strict';
+
+	// Shared across renderer instances: Magento re-creates renderers when the payment method list refreshes,
+	// and overlapping renders would each append an Affirm button.
+	const affirmInitState = { isInitializing: false };
 
 	return Component.extend({
 		defaults: {
@@ -41,7 +47,6 @@ define([
 			canDisplayAffirm: ko.observable(false),
 			initializedAmount: 0,
 			reloadOnRender: false,
-			isInitializing: false,
 			reloadTimer: undefined,
 			lastBillingAddressKey: '',
 			lastShippingAddressKey: '',
@@ -51,6 +56,7 @@ define([
 
 		initialize() {
 			this._super();
+			this.affirmSubscriptions = [];
 			this.observeBillingAddress();
 			this.observeShippingAddress();
 			this.observeTotals();
@@ -84,7 +90,7 @@ define([
 		},
 
 		observeBillingAddress() {
-			quote.billingAddress.subscribe((address) => {
+			this.affirmSubscriptions.push(quote.billingAddress.subscribe((address) => {
 				this.isPlaceOrderActionAllowed(Boolean(address));
 
 				const currentKey = this.getBillingAddressKey(address);
@@ -93,7 +99,7 @@ define([
 					this.lastBillingAddressKey = currentKey;
 					this.scheduleAffirmReload();
 				}
-			});
+			}));
 		},
 
 		observeShippingAddress() {
@@ -101,7 +107,7 @@ define([
 				return;
 			}
 
-			quote.shippingAddress.subscribe((address) => {
+			this.affirmSubscriptions.push(quote.shippingAddress.subscribe((address) => {
 				this.updateAffirmAvailability();
 				const currentKey = this.getBillingAddressKey(address);
 
@@ -109,7 +115,7 @@ define([
 					this.lastShippingAddressKey = currentKey;
 					this.scheduleAffirmReload();
 				}
-			});
+			}));
 		},
 
 		observeTotals() {
@@ -118,10 +124,12 @@ define([
 			}
 
 			this.hasTotalsObserver = true;
-			quote.totals.subscribe((totals) => {
+			this.affirmSubscriptions.push(quote.totals.subscribe((totals) => {
 				if (!totals) {
 					return;
 				}
+
+				this.updateAffirmAvailability();
 
 				const grandTotal = totals.grand_total;
 
@@ -133,7 +141,7 @@ define([
 				) {
 					location.reload();
 				}
-			});
+			}));
 		},
 
 		getBillingAddressKey(address) {
@@ -167,6 +175,24 @@ define([
 			});
 		},
 
+		disposeSubscriptions() {
+			this._super();
+			for (const subscription of this.affirmSubscriptions) {
+				subscription.dispose();
+			}
+
+			this.affirmSubscriptions = [];
+
+			if (this.localeSubscription) {
+				this.localeSubscription.dispose();
+				this.localeSubscription = undefined;
+			}
+
+			clearTimeout(this.reloadTimer);
+			this.reloadTimer = undefined;
+			$(document).off('click.fiservAffirm');
+		},
+
 		scheduleAffirmReload() {
 			if (this.getCode() !== this.isChecked() || !this.canDisplayAffirm()) {
 				return;
@@ -183,7 +209,7 @@ define([
 		},
 
 		async initializeAffirm() {
-			if (!this.canDisplayAffirm() || this.isInitializing) {
+			if (!this.canDisplayAffirm() || affirmInitState.isInitializing) {
 				return;
 			}
 
@@ -195,7 +221,7 @@ define([
 				return;
 			}
 
-			this.isInitializing = true;
+			affirmInitState.isInitializing = true;
 			fullScreenLoader.startLoader();
 
 			try {
@@ -247,7 +273,7 @@ define([
 					message: $t('Error during Affirm checkout')
 				});
 			} finally {
-				this.isInitializing = false;
+				affirmInitState.isInitializing = false;
 				fullScreenLoader.stopLoader();
 			}
 		},
@@ -338,7 +364,9 @@ define([
 		},
 
 		updateAffirmAvailability() {
-			const shouldDisplay = !this.isVirtualQuote() && this.hasAvailableShippingAddress();
+			const shouldDisplay = !this.isVirtualQuote() &&
+				this.hasAvailableShippingAddress() &&
+				this.meetsVirtualCardMinimumTotal();
 
 			this.canDisplayAffirm(shouldDisplay);
 
@@ -348,14 +376,25 @@ define([
 			}
 		},
 
+		getVirtualCardConfig() {
+			return globalThis.checkoutConfig.payment[this.virtualCardCode];
+		},
+
+		/**
+		 * When Virtual Card is enabled, Affirm is only offered at or above its minimum order total.
+		 */
+		meetsVirtualCardMinimumTotal() {
+			const config = this.getVirtualCardConfig();
+
+			return !config.isActive || quote.totals().base_grand_total >= config.minOrderTotal;
+		},
+
 		/**
 		 * Affirm Virtual Card has no renderer of its own: the shopper uses the Affirm button, and the
 		 * order is placed under the Virtual Card method when it is enabled for the store.
 		 */
 		getPlaceOrderMethodCode() {
-			const config = globalThis.checkoutConfig && globalThis.checkoutConfig.payment ?
-				globalThis.checkoutConfig.payment[this.virtualCardCode] :
-				undefined;
+			const config = this.getVirtualCardConfig();
 
 			return config && config.isActive ? this.virtualCardCode : this.getCode();
 		},
@@ -371,6 +410,13 @@ define([
 			}
 
 			return data;
+		},
+
+		selectPaymentMethod() {
+			selectPaymentMethodAction(Object.assign(this.getData(), { method: this.getCode() }));
+			checkoutData.setSelectedPaymentMethod(this.item.method);
+
+			return true;
 		},
 
 		getCode() {
