@@ -8,6 +8,7 @@ define([
 	'Fiserv_Payments/js/model/locale-observer',
 	'Magento_Checkout/js/model/quote',
 	'Magento_Checkout/js/checkout-data',
+	'Magento_Checkout/js/action/select-payment-method',
 	'ko',
 	'mage/translate',
 ], function (
@@ -20,6 +21,7 @@ define([
 	localeObserver,
 	quote,
 	checkoutData,
+	selectPaymentMethodAction,
 	ko,
 	$t,
 ) {
@@ -396,6 +398,17 @@ define([
 			}
 
 			return data;
+		},
+
+		/**
+		 * Selects under the Affirm code so isChecked() keeps matching this renderer; the parent would select
+		 * getData()'s Virtual Card code, which leaves the form inactive until a page reload.
+		 */
+		selectPaymentMethod() {
+			selectPaymentMethodAction(Object.assign(this.getData(), { method: this.getCode() }));
+			checkoutData.setSelectedPaymentMethod(this.item.method);
+
+			return true;
 		},
 
 		getCode() {
