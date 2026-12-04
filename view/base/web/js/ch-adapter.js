@@ -21,11 +21,6 @@ define([
 	return {
 		credentialsErrorMsg: "Oops! Something went wrong...",
 		credentialsUrl: "fiserv/commercehub/createsession",
-		// Legacy /credentials endpoint (payments-vas/v1/security/credentials), same one used by
-		// the Valuelink gift card lane. Used for vaulted-card CVV checkouts: CommerceHub rejects
-		// source.sessionId when paired with sourceType PaymentToken via the newer /sessions/create
-		// (session-intent) flow, but accepts it when the session comes from this legacy endpoint.
-		vaultCredentialsUrl: "fiserv/commercehub/getcredentials",
 		clientScriptId: "commercehub",
 		configApiKeyKey: "apiKey",
 		configMerchantIdKey: "merchantId",
@@ -119,11 +114,6 @@ define([
 					console.log(err);
 				}
 			});
-		},
-
-		/** Vaulted-card CVV flow: fetch credentials from the legacy /credentials endpoint. */
-		getVaultCredentials: function (storeUrl, successCb, errorCb) {
-			this.getChCredentials(storeUrl, successCb, errorCb, this.vaultCredentialsUrl);
 		},
 
 		validateCredentialsResponse: function (response) {
