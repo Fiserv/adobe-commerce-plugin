@@ -382,9 +382,7 @@ define([
 		},
 
 		getVirtualCardConfig() {
-			return globalThis.checkoutConfig && globalThis.checkoutConfig.payment ?
-				globalThis.checkoutConfig.payment[this.virtualCardCode] :
-				undefined;
+			return globalThis.checkoutConfig.payment[this.virtualCardCode];
 		},
 
 		/**
@@ -394,14 +392,7 @@ define([
 		meetsVirtualCardMinimumTotal() {
 			const config = this.getVirtualCardConfig();
 
-			if (!config || !config.isActive || !config.minOrderTotal) {
-				return true;
-			}
-
-			const totals = quote.totals && quote.totals();
-			const baseGrandTotal = totals ? Number(totals.base_grand_total) : Number.NaN;
-
-			return baseGrandTotal >= config.minOrderTotal;
+			return !config.isActive || quote.totals().base_grand_total >= config.minOrderTotal;
 		},
 
 		/**
