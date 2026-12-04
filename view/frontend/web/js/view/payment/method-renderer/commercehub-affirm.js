@@ -175,10 +175,6 @@ define([
 			});
 		},
 
-		/**
-		 * Called by Magento's payment list before it destroys this renderer. A renderer left subscribed keeps
-		 * reloading Affirm alongside its replacement and renders a second button.
-		 */
 		disposeSubscriptions() {
 			this._super();
 			for (const subscription of this.affirmSubscriptions) {
@@ -277,7 +273,6 @@ define([
 					message: $t('Error during Affirm checkout')
 				});
 			} finally {
-				// eslint-disable-next-line require-atomic-updates -- Releases the lock this call acquired.
 				affirmInitState.isInitializing = false;
 				fullScreenLoader.stopLoader();
 			}
@@ -387,7 +382,6 @@ define([
 
 		/**
 		 * When Virtual Card is enabled, Affirm is only offered at or above its minimum order total.
-		 * Compares the base grand total, matching Magento's server-side min_order_total check.
 		 */
 		meetsVirtualCardMinimumTotal() {
 			const config = this.getVirtualCardConfig();
@@ -418,10 +412,6 @@ define([
 			return data;
 		},
 
-		/**
-		 * Selects under the Affirm code so isChecked() keeps matching this renderer; the parent would select
-		 * getData()'s Virtual Card code, which leaves the form inactive until a page reload.
-		 */
 		selectPaymentMethod() {
 			selectPaymentMethodAction(Object.assign(this.getData(), { method: this.getCode() }));
 			checkoutData.setSelectedPaymentMethod(this.item.method);
