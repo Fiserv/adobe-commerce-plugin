@@ -1460,11 +1460,16 @@
 						<label>Enable Afterpay</label>
 						<source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
 						<config_path>payment/fiserv_afterpay/payment_active</config_path>
-						<comment>Choose Yes to enable Afterpay as a payment method. No to disable. Afterpay supports Sale transactions only.</comment>
+						<comment>Choose Yes to enable Afterpay as a payment method. No to disable.</comment>
 					</field>
 					<field id="afterpay_title" translate="label" type="text" sortOrder="2" showInDefault="1" showInWebsite="1" showInStore="0">
 						<label>Payment Method Title</label>
 						<config_path>payment/fiserv_afterpay/title</config_path>
+					</field>
+					<field id="afterpay_payment_action" translate="label" type="select" sortOrder="3" showInDefault="1" showInWebsite="1" showInStore="0">
+						<label>Charge Type</label>
+						<source_model>Fiserv\Payments\Model\Source\CommerceHub\TransactionType</source_model>
+						<config_path>payment/fiserv_afterpay/payment_action</config_path>
 					</field>
 					<field id="button_theme" translate="label" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="0">
 						<label>Button Theme</label>
