@@ -6,6 +6,7 @@ define([
 	'Magento_Ui/js/model/messageList',
 	'Magento_Checkout/js/model/full-screen-loader',
 	'Fiserv_Payments/js/ch-adapter',
+	'Fiserv_Payments/js/action/create-commercehub-session',
 	'Fiserv_Payments/js/action/verify-account',
 	'mage/translate'
 ], function(
@@ -16,6 +17,7 @@ define([
 	globalMessageList,
 	fullScreenLoader,
 	chAdapter,
+	chSession,
 	verifyAccount,
 	$t
 ){
@@ -403,20 +405,14 @@ define([
 			return window.checkoutConfig.payment[this.getCode()]["threeDSecure"] === '1'
 		},
 
-		/** Fetch legacy /credentials (payments-vas/v1/security/credentials) session for CVV capture. */
-		setCredentials: function () {
-			return new Promise((resolve, reject) => {
-				chAdapter.getVaultCredentials(
-					window.checkoutConfig.payment.fiserv_payments['storeUrl'],
-					(creds) => resolve(creds),
-					(err) => reject(new Error(err))
-				);
-			});
-		},
-
+		/** Create a CommerceHub session via /sessions/create for CVV capture. */
 		initChSdk: async function () {
-			const creds = await this.setCredentials();
-			await chAdapter.initSdk(window.checkoutConfig.payment[this.getCode()], creds);
+			const credsResponse = await chSession({
+				threeDSecure: this.is3DSecureEnabled(),
+				paymentCode: this.getCode()
+			});
+
+			await chAdapter.initSdk(window.checkoutConfig.payment[this.getCode()], credsResponse['ch_credentials']);
 		},
 
 		run3DSecure: async function() {
