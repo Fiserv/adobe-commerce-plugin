@@ -1456,7 +1456,7 @@
 					<label>Afterpay</label>
 					<attribute type="expanded">0</attribute>
 					<frontend_model>Magento\Config\Block\System\Config\Form\Fieldset</frontend_model>
-					<field id="active" translate="label" type="select" sortOrder="1" showInDefault="1" showInWebsite="1" showInStore="0">
+					<field id="active" translate="label comment" type="select" sortOrder="1" showInDefault="1" showInWebsite="1" showInStore="0">
 						<label>Enable Afterpay</label>
 						<source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
 						<config_path>payment/fiserv_afterpay/payment_active</config_path>
@@ -1498,7 +1498,7 @@
 			<label>3D Secure</label>
 			<tab>sales</tab>
 			<resource>Magento_Sales::three_d_secure</resource>
-			<group id="fiserv_commercehub" type="text" sortOrder="13" showInDefault="1" showInWebsite="1">
+			<group id="fiserv_commercehub" translate="label" type="text" sortOrder="13" showInDefault="1" showInWebsite="1">
 				<label>Fiserv Payments</label>
 				<group id="config" translate="label comment" sortOrder="15" showInDefault="1" showInWebsite="1">
 					<label>3D Secure Settings</label>

@@ -169,7 +169,7 @@ class CreateSessionCommand implements CommandInterface
             throw new PaymentLinkPlacementException(
                 __(
                     '%1 %2 (Reference Code: %3)',
-                    self::FAILURE_MESSAGE_PREFIX,
+                    __(self::FAILURE_MESSAGE_PREFIX),
                     $resolvedError['user_message'],
                     $resolvedError['error_code']
                 )

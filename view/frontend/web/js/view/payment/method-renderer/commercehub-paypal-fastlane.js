@@ -120,7 +120,7 @@ define([
         },
 
 		getTitle: function() {
-			return "PayPal Fastlane";		
+			return $t("PayPal Fastlane");		
 		},
 		
 		getCode: function () {

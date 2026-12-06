@@ -90,13 +90,13 @@ define([
 
 		orders.forEach(function (order) {
 			var row = '<tr>' +
-				'<td>' + (order.date_time || 'N/A') + '</td>' +
-				'<td>' + (order.order_increment_id || 'N/A') + '</td>' +
-				'<td>' + (order.customer_name || 'N/A') + '</td>' +
-				'<td>' + (order.order_state || 'N/A') + '</td>' +
-				'<td>' + (order.grandTotal || 'N/A') + '</td>' +
-				'<td>' + (order.approval_status || 'N/A') + '</td>' +
-				'<td>' + (order.remote_ip || 'N/A') + '</td>' +
+				'<td>' + (order.date_time || $t('N/A')) + '</td>' +
+				'<td>' + (order.order_increment_id || $t('N/A')) + '</td>' +
+				'<td>' + (order.customer_name || $t('N/A')) + '</td>' +
+				'<td>' + (order.order_state || $t('N/A')) + '</td>' +
+				'<td>' + (order.grandTotal || $t('N/A')) + '</td>' +
+				'<td>' + (order.approval_status || $t('N/A')) + '</td>' +
+				'<td>' + (order.remote_ip || $t('N/A')) + '</td>' +
 				'<td><a href="' + (order.orderViewUrl || '#') + '">View</a></td>' +
 				'</tr>';
 			tableBody.append(row);
@@ -125,12 +125,12 @@ define([
 		transactions.forEach(function (transaction) {
 			var actionURL = transaction.transaction_url ? '<td><a href="' + transaction.transaction_url + '">View</a></td>' : '<td>N/A</td>';
 			var row = '<tr>' +
-				'<td>' + (transaction.date_time || 'N/A') + '</td>' +
-				'<td>' + (transaction.transaction_id || 'N/A') + '</td>' +
-				'<td>' + (transaction.transaction_state || 'N/A') + '</td>' +
-				'<td>' + (transaction.approval_status || 'N/A') + '</td>' +
-				'<td>' + (transaction.total_amount || 'N/A') + '</td>' +
-				'<td>' + (transaction.remote_ip || 'N/A') + '</td>' +
+				'<td>' + (transaction.date_time || $t('N/A')) + '</td>' +
+				'<td>' + (transaction.transaction_id || $t('N/A')) + '</td>' +
+				'<td>' + (transaction.transaction_state || $t('N/A')) + '</td>' +
+				'<td>' + (transaction.approval_status || $t('N/A')) + '</td>' +
+				'<td>' + (transaction.total_amount || $t('N/A')) + '</td>' +
+				'<td>' + (transaction.remote_ip || $t('N/A')) + '</td>' +
 				actionURL +
 				'</tr>';
 			tableBody.append(row);
@@ -228,7 +228,7 @@ define([
 
 	$(document).ready(function () {
 		// Fetch order increment ID from the page
-		orderIncrementId = $('.order-id').text().replace('Order ID: ', '').trim();
+		orderIncrementId = String($('.order-id').data('order-increment-id') || '').trim();
 		console.log('Order Increment ID:', orderIncrementId);
 
 		$('#searchInput').on('keypress', function (event) {

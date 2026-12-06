@@ -7,6 +7,12 @@ define([
 	return function (config) {
 		const recordsFoundLabel = (config && config.recordsFoundLabel) || $t('records found');
 		const ajaxUrl = (config && config.ajaxUrl) || '';
+		const statusLabels = {
+			APPROVED: $t('Approved'),
+			OPEN: $t('Open'),
+			DECLINED: $t('Declined'),
+			ERROR: $t('Error'),
+		};
 
 		$(() => {
 			const $search = $('#or-search');
@@ -105,7 +111,7 @@ define([
 					const $badge = $('<span>')
 						.addClass('or-status-badge')
 						.addClass(row.status_class || '')
-						.text(row.status ? $t(row.status) : '');
+						.text(row.status ? (statusLabels[String(row.status).toUpperCase()] || $t(row.status)) : '');
 					tr.append($('<td>').append($badge));
 
 					const $actionLink = $('<a>')

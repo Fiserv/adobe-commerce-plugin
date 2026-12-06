@@ -29,23 +29,23 @@ $backUrl = $isOpenRefund
                 <div class="failed-transaction-section-body">
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Card Type')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["scheme"]) ? $transaction["scheme"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["scheme"]) ? $transaction["scheme"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Card Last 4 Digits')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["last4"]) ? $transaction["last4"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["last4"]) ? $transaction["last4"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Expiration Month')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["expiration_month"]) ? $transaction["expiration_month"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["expiration_month"]) ? $transaction["expiration_month"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Expiration Year')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["expiration_year"]) ? $transaction["expiration_year"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["expiration_year"]) ? $transaction["expiration_year"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('BIN (Bank Identification Number)')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["bin"]) ? $transaction["bin"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["bin"]) ? $transaction["bin"] : __('N/A')); ?></div>
                     </div>
                 </div>
             </div>
@@ -55,23 +55,23 @@ $backUrl = $isOpenRefund
                 <div class="failed-transaction-section-body">
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Transaction ID')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["transaction_id"]) ? $transaction["transaction_id"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["transaction_id"]) ? $transaction["transaction_id"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('API Trace ID')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["api_trace_id"]) ? $transaction["api_trace_id"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["api_trace_id"]) ? $transaction["api_trace_id"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml($isOpenRefund ? __('Open Refund ID') : __('Order ID')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["order_increment_id"]) ? $transaction["order_increment_id"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["order_increment_id"]) ? $transaction["order_increment_id"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Date/Time (UTC)')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["date_time"]) ? $transaction["date_time"] . " UTC" : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["date_time"]) ? $transaction["date_time"] . " UTC" : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Retrieval Reference Number')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["retrieval_reference_number"]) ? $transaction["retrieval_reference_number"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["retrieval_reference_number"]) ? $transaction["retrieval_reference_number"] : __('N/A')); ?></div>
                     </div>
                 </div>
             </div>
@@ -86,7 +86,7 @@ $backUrl = $isOpenRefund
                                 <img src="<?= $block->escapeUrl($block->getViewFileUrl('Fiserv_Payments::images/External_Link_Icon.png')) ?>" alt="<?= $block->escapeHtmlAttr(__('Link')); ?>">
                             </a>
                         </div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["responseCode"]) ? $transaction["responseCode"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["responseCode"]) ? $transaction["responseCode"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label">
@@ -95,7 +95,7 @@ $backUrl = $isOpenRefund
                                 <img src="<?= $block->escapeUrl($block->getViewFileUrl('Fiserv_Payments::images/External_Link_Icon.png')) ?>" alt="<?= $block->escapeHtmlAttr(__('Link')); ?>">
                             </a>
                         </div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["responseMessage"]) ? $transaction["responseMessage"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["responseMessage"]) ? $transaction["responseMessage"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label">
@@ -104,7 +104,7 @@ $backUrl = $isOpenRefund
                                 <img src="<?= $block->escapeUrl($block->getViewFileUrl('Fiserv_Payments::images/External_Link_Icon.png')) ?>" alt="<?= $block->escapeHtmlAttr(__('Link')); ?>">
                             </a>
                         </div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["merchantAdviceCode"]) ? $transaction["merchantAdviceCode"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["merchantAdviceCode"]) ? $transaction["merchantAdviceCode"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label">
@@ -113,11 +113,11 @@ $backUrl = $isOpenRefund
                                 <img src="<?= $block->getViewFileUrl('Fiserv_Payments::images/External_Link_Icon.png') ?>" alt="<?= $block->escapeHtmlAttr(__('Link')); ?>">
                             </a>
                         </div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["bank_association_details"]) ? $transaction["bank_association_details"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["bank_association_details"]) ? $transaction["bank_association_details"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Security Code Match')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["securityCodeMatch"]) ? $transaction["securityCodeMatch"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["securityCodeMatch"]) ? $transaction["securityCodeMatch"] : __('N/A')); ?></div>
                     </div>
                 </div>
             </div>
@@ -129,11 +129,11 @@ $backUrl = $isOpenRefund
                 <div class="failed-transaction-section-body">
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Transaction State')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["transaction_state"]) ? $transaction["transaction_state"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["transaction_state"]) ? $transaction["transaction_state"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Approval Status')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["approval_status"]) ? $transaction["approval_status"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["approval_status"]) ? $transaction["approval_status"] : __('N/A')); ?></div>
                     </div>
                 </div>
             </div>
@@ -143,15 +143,15 @@ $backUrl = $isOpenRefund
                 <div class="failed-transaction-section-body">
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?=  $block->escapeHtml(__('Total Amount')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["total_amount"]) ? $transaction["total_amount"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["total_amount"]) ? $transaction["total_amount"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?=  $block->escapeHtml(__('Currency')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["currency"]) ? $transaction["currency"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["currency"]) ? $transaction["currency"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?=  $block->escapeHtml(__('Surcharge Amount')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["surcharge_estimate"]) ? $transaction["surcharge_estimate"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["surcharge_estimate"]) ? $transaction["surcharge_estimate"] : __('N/A')); ?></div>
                     </div>
                 </div>
             </div>
@@ -161,15 +161,15 @@ $backUrl = $isOpenRefund
                 <div class="failed-transaction-section-body">
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Processor')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["processor"]) ? $transaction["processor"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["processor"]) ? $transaction["processor"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
                         <div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Host')); ?></div>
-                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["host"]) ? $transaction["host"] : "N/A"); ?></div>
+                        <div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["host"]) ? $transaction["host"] : __('N/A')); ?></div>
                     </div>
                     <div class="failed-transaction-detail">
 			<div class="failed-transaction-detail-label"><?= $block->escapeHtml(__('Host Response Message')); ?></div>
-			<div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["host_response_message"]) ? $transaction["host_response_message"] : "N/A"); ?></div>
+			<div class="failed-transaction-detail-value"><?= $block->escapeHtml(isset($transaction["host_response_message"]) ? $transaction["host_response_message"] : __('N/A')); ?></div>
 		    </div>
                 </div>
             </div>

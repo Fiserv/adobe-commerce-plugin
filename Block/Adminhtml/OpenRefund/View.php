@@ -95,7 +95,14 @@ class View extends Template
 		}
 
 		if ($field === OpenRefund::KEY_STATUS) {
-			return (string)__((string)$value);
+			$map = [
+				'APPROVED' => __('Approved'),
+				'OPEN' => __('Open'),
+				'DECLINED' => __('Declined'),
+				'ERROR' => __('Error')
+			];
+			$status = strtoupper((string)$value);
+			return isset($map[$status]) ? (string)$map[$status] : (string)__((string)$value);
 		}
 
 		if ($field === OpenRefund::KEY_REFUND_REASON) {

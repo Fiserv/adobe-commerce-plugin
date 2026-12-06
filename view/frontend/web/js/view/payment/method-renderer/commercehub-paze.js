@@ -253,7 +253,7 @@ define([
 
         createPazeButtonElement: function (config, context, transactionData) {
             const pazeButtonElement = document.createElement('fiserv-paze-button');
-            pazeButtonElement.displayName = config.displayName || config.storeName || 'My Site';
+            pazeButtonElement.displayName = config.displayName || config.storeName || $t('My Site');
             pazeButtonElement.context = context;
             pazeButtonElement.transactionData = transactionData;
 

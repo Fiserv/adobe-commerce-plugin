@@ -264,7 +264,7 @@ define(
             iframeRunSuccess() {
 		if (!this.paymentSessionData || !this.paymentSessionData['sessionId'])
 		{
-			this.iframeRunFailure('Payment session data not found.');
+			this.iframeRunFailure($t('Payment session data not found.'));
 			return;
 		}
                 this.setPaymentPayload(this.paymentSessionData['sessionId']);
@@ -279,7 +279,7 @@ define(
             },
 
             iframeRunFailure(message) {
-                this.showError(message ?? 'ACH payment capture failure. Please try again.');
+                this.showError(message ?? $t('ACH payment capture failure. Please try again.'));
                 this.endIframeFlow();
                 chAdapter.resetIframe();
             },
@@ -524,12 +524,12 @@ define(
 
                         chAdapter.submitIframeForm(
                             () => { this.iframeRunSuccess(); },
-                            (e) => { this.iframeRunFailure(e.message || 'An error occurred during ACH processing. Please try again.'); }
+                            (e) => { this.iframeRunFailure(e.message || $t('An error occurred during ACH processing. Please try again.')); }
                         );
                     }
 
                 } catch (error) {
-                    this.iframeRunFailure(error.message || 'An error occurred during ACH processing. Please try again.');
+                    this.iframeRunFailure(error.message || $t('An error occurred during ACH processing. Please try again.'));
                 }
             },
 
@@ -924,7 +924,7 @@ define(
             },
 
             mapBillingAddressFields(billingAddress) {
-                if (!billingAddress || typeof billingAddress !== 'object') throw Error("Missing billing address");
+                if (!billingAddress || typeof billingAddress !== 'object') throw Error($t("Missing billing address"));
 
                 const address = billingAddress.address || {};
                 return {

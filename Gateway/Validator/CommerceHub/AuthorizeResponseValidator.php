@@ -97,7 +97,7 @@ class AuthorizeResponseValidator extends TransactionResponseValidator
 		// Verify Status Code
 		$statusCode = $this->subjectReader->getValueSafely($chRawResponse, HttpClient::STATUS_CODE_KEY, $paths[HttpClient::STATUS_CODE_KEY]);
 		if (!$this->isStatusSuccessful($statusCode)) {
-			array_push($errorMessages, "Something went wrong while processing CommerceHub transaction.");
+			array_push($errorMessages, (string) __('Something went wrong while processing CommerceHub transaction.'));
 			array_push($errorCodes, $statusCode);
 			$this->logger->logError(2, "Transaction failure. Commerce Hub response returned with unsuccessful status", "Order ID: " . ($orderIncrementId ?? "Not found"));
 			$this->logger->logError(2, "Status Code: " . $statusCode, "Order ID: " . ($orderIncrementId ?? "Not found"));

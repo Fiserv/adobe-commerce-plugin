@@ -19,7 +19,7 @@ define([
 	//		b. Public Key generated during initial credentials request
 	//		c. Symmetric Encryption Algorithm generated during initial credentials request
 	return {
-		credentialsErrorMsg: "Oops! Something went wrong...",
+		credentialsErrorMsg: $t("Oops! Something went wrong..."),
 		credentialsUrl: "fiserv/commercehub/createsession",
 		clientScriptId: "commercehub",
 		configApiKeyKey: "apiKey",
@@ -239,7 +239,7 @@ define([
 
 			// Paze component initialization with displayName and optional cspNonce
 			const pazeOptions = {
-				displayName: options.displayName || 'My Site'
+				displayName: options.displayName || $t('My Site')
 			};
 
 			if (options.cspNonce) {

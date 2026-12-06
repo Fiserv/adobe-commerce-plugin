@@ -287,10 +287,10 @@ class PendingInquiryProcessor
                         $invoice->pay();
                         $this->invoiceRepository->save($invoice);
                         $amountText = $workingOrder->getBaseCurrency()->formatTxt($invoice->getBaseGrandTotal());
-                        $comment = sprintf(
-                            'Captured amount of %s online. Transaction ID: "%s"',
+                        $comment = __(
+                            'Captured amount of %1 online. Transaction ID: "%2"',
                             $amountText,
-                            $transactionId ?? 'N/A'
+                            $transactionId ?? __('N/A')
                         );
                         $workingOrder->addCommentToStatusHistory($comment, false, true);
                         $this->orderRepository->save($workingOrder);
@@ -320,12 +320,17 @@ class PendingInquiryProcessor
             try {
                 $order->cancel();
                 $order->addCommentToStatusHistory(
-                    sprintf(
-                        'Order cancelled - Payment %s via async inquiry. State: %s, Approval: %s',
-                        $result['transactionState'] === OrderInquiryAdapter::STATE_DECLINED ? 'declined' : 'voided',
-                        $result['transactionState'],
-                        $result['approvalStatus'] ?? 'N/A'
-                    ),
+                    $result['transactionState'] === OrderInquiryAdapter::STATE_DECLINED
+                        ? __(
+                            'Order cancelled - Payment declined via async inquiry. State: %1, Approval: %2',
+                            $result['transactionState'],
+                            $result['approvalStatus'] ?? __('N/A')
+                        )
+                        : __(
+                            'Order cancelled - Payment voided via async inquiry. State: %1, Approval: %2',
+                            $result['transactionState'],
+                            $result['approvalStatus'] ?? __('N/A')
+                        ),
                     true,
                     true
                 );
@@ -369,7 +374,7 @@ class PendingInquiryProcessor
 
         return [
             'success' => $result,
-            'message' => $result ? 'Job processed successfully' : 'Job queued for retry',
+            'message' => $result ? (string) __('Job processed successfully') : (string) __('Job queued for retry'),
             'transactionState' => $job->getTransactionState(),
             'approvalStatus' => $job->getApprovalStatus(),
             'nextRunAt' => $job->getStatus() === PendingInquiryJob::STATUS_QUEUED ? $job->getNextRunAt() : null

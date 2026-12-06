@@ -106,13 +106,13 @@ $allOrderState = $block->getAllOrderState();
 		<tbody id="tableBody">
 			<?php foreach ($orders as $order): ?>
 				<tr>
-					<td><?= $block->escapeHtml(isset($order['date_time']) ? $order['date_time'] : "N/A"); ?></td>
-					<td><?= $block->escapeHtml(isset($order['order_increment_id']) ? $order['order_increment_id'] : "N/A"); ?></td>
-					<td><?= $block->escapeHtml(isset($order['customer_name']) ? $order['customer_name'] : "N/A"); ?></td>
-					<td><?= $block->escapeHtml(isset($order['order_state']) ? strtoupper($order['order_state']) : "N/A"); ?></td>
-					<td><?= $block->escapeHtml(isset($order['grandTotal']) ? $order['grandTotal'] : "N/A"); ?></td>
-					<td><?= $block->escapeHtml(isset($order['approval_status']) ? $order['approval_status'] : "N/A"); ?></td>
-					<td><?= $block->escapeHtml(isset($order['remote_ip']) ? $order['remote_ip'] : "N/A"); ?></td>
+					<td><?= $block->escapeHtml(isset($order['date_time']) ? $order['date_time'] : __('N/A')); ?></td>
+					<td><?= $block->escapeHtml(isset($order['order_increment_id']) ? $order['order_increment_id'] : __('N/A')); ?></td>
+					<td><?= $block->escapeHtml(isset($order['customer_name']) ? $order['customer_name'] : __('N/A')); ?></td>
+					<td><?= $block->escapeHtml(isset($order['order_state']) ? strtoupper($order['order_state']) : __('N/A')); ?></td>
+					<td><?= $block->escapeHtml(isset($order['grandTotal']) ? $order['grandTotal'] : __('N/A')); ?></td>
+					<td><?= $block->escapeHtml(isset($order['approval_status']) ? $order['approval_status'] : __('N/A')); ?></td>
+					<td><?= $block->escapeHtml(isset($order['remote_ip']) ? $order['remote_ip'] : __('N/A')); ?></td>
                     <td>
 						<a href="<?= $block->escapeUrl(isset($order['orderViewUrl']) ? $order['orderViewUrl'] : "`"); ?>"><?= $block->escapeHtml(__('View')) ?></a>
 					</td>

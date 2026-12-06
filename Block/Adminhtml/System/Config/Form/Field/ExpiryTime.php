@@ -50,8 +50,8 @@ class ExpiryTime extends Field
         
         for ($i = 0; $i <= 1; $i++) {
             $selected = ($daysValue == $i) ? 'selected="selected"' : '';
-            $label = $i . ' ' . ($i == 1 ? 'Day' : 'Days');
-            $daysHtml .= '<option value="' . $i . '" ' . $selected . '>' . __($label) . '</option>';
+            $label = $i == 1 ? __('%1 Day', $i) : __('%1 Days', $i);
+            $daysHtml .= '<option value="' . $i . '" ' . $selected . '>' . $label . '</option>';
         }
         $daysHtml .= '</select>';
         
@@ -61,8 +61,8 @@ class ExpiryTime extends Field
         
         for ($i = 0; $i <= 23; $i++) {
             $selected = ($hoursValue == $i) ? 'selected="selected"' : '';
-            $label = $i . ' ' . ($i == 1 ? 'Hour' : 'Hours');
-            $hoursHtml .= '<option value="' . $i . '" ' . $selected . '>' . __($label) . '</option>';
+            $label = $i == 1 ? __('%1 Hour', $i) : __('%1 Hours', $i);
+            $hoursHtml .= '<option value="' . $i . '" ' . $selected . '>' . $label . '</option>';
         }
         $hoursHtml .= '</select>';
         
@@ -73,7 +73,7 @@ class ExpiryTime extends Field
         $minutesOptions = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 59];
         foreach ($minutesOptions as $minutes) {
             $selected = ($minutesValue == $minutes) ? 'selected="selected"' : '';
-            $minutesHtml .= '<option value="' . $minutes . '" ' . $selected . '>' . __($minutes . ' Minutes') . '</option>';
+            $minutesHtml .= '<option value="' . $minutes . '" ' . $selected . '>' . __('%1 Minutes', $minutes) . '</option>';
         }
         $minutesHtml .= '</select>';
         

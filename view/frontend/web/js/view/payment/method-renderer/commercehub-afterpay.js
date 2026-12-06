@@ -175,7 +175,7 @@ define([
 	withTimeout: function (promise, duration) {
 		let timer;
 		const timeout = new Promise((resolve, reject) => {
-			timer = setTimeout(() => reject(new Error('Payment initialization unavailable.')), duration);
+			timer = setTimeout(() => reject(new Error($t('Payment initialization unavailable.'))), duration);
 		});
 
 		return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
@@ -225,7 +225,7 @@ define([
 		}), 15_000);
 
 		if (!globalThis.customElements) {
-			throw new Error('Incompatible SDK.');
+			throw new Error($t('Incompatible SDK.'));
 		}
 		await this.withTimeout(Promise.all([
 			globalThis.customElements.whenDefined('fiserv-context'),
@@ -237,7 +237,7 @@ define([
 		// SDK event detail is never a source of credentials.
 		if (typeof session?.sessionId !== 'string' || !session.sessionId.trim() ||
             typeof session.sdkData !== 'string' || !session.sdkData.trim()) {
-			throw new Error('Missing payment session or SDK token.');
+			throw new Error($t('Missing payment session or SDK token.'));
 		}
 		this.paymentPayload.sessionId = session.sessionId;
 		this.sessionSnapshot = snapshot;

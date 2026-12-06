@@ -6,6 +6,13 @@
  */
 $filters = $block->getFilterParams();
 $totalPages = $block->getTotalPages();
+$statusLabels = [
+    'unpaid' => __('Unpaid'),
+    'paid' => __('Paid'),
+    'expired' => __('Expired'),
+    'failed' => __('Failed'),
+    'canceled' => __('Canceled'),
+];
 ?>
 <div class="block">
     <div class="block-title"><strong><?= $block->escapeHtml(__('Manage Payment Links')) ?></strong></div>
@@ -137,9 +144,9 @@ $totalPages = $block->getTotalPages();
                                 <?php
                                     $status = strtolower((string)($row['status_code'] ?? $row['status']));
                                     if ($status === 'expired') {
-                                        echo '<span class="status-expired">' . $block->escapeHtml(ucfirst($status)) . '</span>';
+                                        echo '<span class="status-expired">' . $block->escapeHtml($statusLabels[$status] ?? ucfirst($status)) . '</span>';
                                     } else {
-                                        echo $block->escapeHtml(ucfirst($status));
+                                        echo $block->escapeHtml($statusLabels[$status] ?? ucfirst($status));
                                     }
                                 ?>
                             </td>

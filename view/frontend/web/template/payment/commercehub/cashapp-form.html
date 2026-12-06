@@ -5,7 +5,7 @@
 			class="radio"
 			data-bind="attr: {'id': getCode()}, value: getCode(), checked: isChecked, click: selectPaymentMethod, visible: isRadioButtonVisible()"/>
 		<label class="label" data-bind="attr: {'for': getCode()}">
-			<img class="fiserv-cashapp-logo" data-bind="attr: {src: require.toUrl('Fiserv_Payments/images/cash_app_logo.svg')}" alt="Cash App Pay"/>
+			<img class="fiserv-cashapp-logo" data-bind="attr: {src: require.toUrl('Fiserv_Payments/images/cash_app_logo.svg'), alt: $t('Cash App Pay')}"/>
 		</label>
 	</div>
 

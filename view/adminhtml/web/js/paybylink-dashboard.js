@@ -71,6 +71,18 @@ define(['jquery', 'mage/translate', 'Magento_Ui/js/modal/modal'], function ($, $
         return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
     }
 
+    function statusLabel(statusCode) {
+        const labels = {
+            unpaid: $t('Unpaid'),
+            paid: $t('Paid'),
+            expired: $t('Expired'),
+            failed: $t('Failed'),
+            canceled: $t('Canceled'),
+        };
+
+        return labels[statusCode] || capitalize(statusCode);
+    }
+
     function pad(number) {
         return number < 10 ? '0' + number : '' + number;
     }
@@ -155,8 +167,8 @@ define(['jquery', 'mage/translate', 'Magento_Ui/js/modal/modal'], function ($, $
 
         rows.forEach(function (row) {
             let statusCode = ((row.status_code || row.status || '') + '').toLowerCase();
-            let statusLabel = escapeHtml(capitalize(statusCode));
-            let statusHtml = statusCode === 'expired' ? '<span class="status-expired">' + statusLabel + '</span>' : statusLabel;
+            const statusText = escapeHtml(statusLabel(statusCode));
+            let statusHtml = statusCode === 'expired' ? '<span class="status-expired">' + statusText + '</span>' : statusText;
             let orderCell = row.entity_id
                 ? '<a href="' + escapeHtml(row.view_order_url) + '">' + escapeHtml(row.order) + '</a>'
                 : escapeHtml(row.order);

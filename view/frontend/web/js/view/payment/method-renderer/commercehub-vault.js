@@ -287,7 +287,7 @@ define([
 		},
 
 		iframeRunFailure: function (message) {
-			this.showError(message || "Card capture failure. Please try again.");
+			this.showError(message || $t("Card capture failure. Please try again."));
 			this.endIframeFlow();
 			this.updatePlaceOrderState(false);
 		},

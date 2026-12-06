@@ -14,6 +14,13 @@ $displayStatus = $status;
 if ($isExpired && $status === 'unpaid') {
     $displayStatus = 'expired';
 }
+$statusLabels = [
+    'unpaid' => __('Unpaid'),
+    'paid' => __('Paid'),
+    'expired' => __('Expired'),
+    'failed' => __('Failed'),
+    'canceled' => __('Canceled'),
+];
 ?>
 <table class="data-table admin__table-secondary" style="width:100%;">
     <tbody>
@@ -54,7 +61,7 @@ if ($isExpired && $status === 'unpaid') {
             <th><?= $block->escapeHtml(__('Status')) ?></th>
             <td>
                 <span class="pbl-status pbl-status-<?= $block->escapeHtmlAttr($displayStatus) ?>">
-                    <?= $block->escapeHtml(ucfirst($displayStatus)) ?>
+                    <?= $block->escapeHtml($statusLabels[$displayStatus] ?? ucfirst((string)$displayStatus)) ?>
                 </span>
             </td>
         </tr>

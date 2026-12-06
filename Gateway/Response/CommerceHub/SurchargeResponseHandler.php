@@ -80,8 +80,8 @@ class SurchargeResponseHandler implements HandlerInterface
 
 		$baseCurrency = $order->getBaseCurrency();
 		$order->addCommentToStatusHistory(
-			sprintf(
-				'Surcharge applied by gateway: %s. Previous order total: %s. Updated order total: %s',
+			__(
+				'Surcharge applied by gateway: %1. Previous order total: %2. Updated order total: %3',
 				$this->formatAmount($baseCurrency, $surcharge),
 				$this->formatAmount($baseCurrency, $originalGrandTotal),
 				$this->formatAmount($baseCurrency, $newGrandTotal)
