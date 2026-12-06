@@ -195,7 +195,7 @@ define([
 
         /**
          * Cash App is web-component only (<fiserv-cashapp-button>). The context already
-         * created by chAdapter.initSdk() is handed to the element, as Klarna does; wrapping
+         * created by chAdapter.initSdk() is handed to the element; wrapping
          * it in a second <fiserv-context> would initialize the session twice.
          */
         mountCashAppComponent: async function (config, credentials, generation) {

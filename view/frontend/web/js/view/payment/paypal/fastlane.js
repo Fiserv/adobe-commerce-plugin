@@ -31,6 +31,8 @@ define([
 		isEngaged: ko.observable(false),
 		customerId: ko.observable(undefined),
 		sessionId: ko.observable(undefined),
+		// CommerceHub sessions/create id the SDK was initialized with; completed by v1/sessions/completions
+		chSessionId: ko.observable(undefined),
 		cardId: ko.observable(undefined),
 		maskedCardNumber: ko.observable(undefined),
 		nameOnCard: ko.observable(undefined),

@@ -3,14 +3,14 @@
  * Copyright © Magento, Inc. All rights reserved.
  * See COPYING.txt for license details.
  */
-namespace Fiserv\Payments\Gateway\Request\OrdersApi;
+namespace Fiserv\Payments\Gateway\Request\PayPal\Fastlane;
 
-use Fiserv\Payments\Gateway\Request\OrdersApi\OrderApiTransactionDetailsDataBuilder;
+use Fiserv\Payments\Gateway\Request\PayPal\Fastlane\TransactionDetailsDataBuilder;
 
 /**
  * Payment Data Builder
  */
-class SaleDetailsDataBuilder extends OrderApiTransactionDetailsDataBuilder
+class SaleDetailsDataBuilder extends TransactionDetailsDataBuilder
 {
 	/**
 	 * Get Capture Flag

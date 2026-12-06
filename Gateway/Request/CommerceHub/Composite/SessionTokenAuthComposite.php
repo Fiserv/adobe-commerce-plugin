@@ -11,6 +11,7 @@ use Fiserv\Payments\Gateway\Request\CommerceHub\BillingAddressDataBuilder;
 use Fiserv\Payments\Gateway\Request\CommerceHub\CustomerDataBuilder;
 use Fiserv\Payments\Gateway\Request\CommerceHub\StoredCredentialsDataBuilder;
 use Fiserv\Payments\Gateway\Request\CommerceHub\ThreeDSecureDataBuilder;
+use Fiserv\Payments\Gateway\Request\CommerceHub\AdditionalDataCommonDataBuilder;
 use Magento\Framework\ObjectManager\TMapFactory;
 use Fiserv\Payments\Logger\MultiLevelLogger;
 use Fiserv\Payments\Gateway\Config\CommerceHub\Config;
@@ -53,6 +54,11 @@ class SessionTokenAuthComposite extends ChCompositeBase
 
 		if (isset($result[StoredCredentialsDataBuilder::STORED_CREDENTIALS_KEY])) {
 			$payload['storedCredentials'] = $result[StoredCredentialsDataBuilder::STORED_CREDENTIALS_KEY];
+		}
+
+		// billPaymentType required on subsequent stored-credential transactions (see AdditionalDataCommonDataBuilder)
+		if (isset($result[AdditionalDataCommonDataBuilder::ADDITIONAL_DATA_COMMON_KEY])) {
+			$payload['additionalDataCommon'] = $result[AdditionalDataCommonDataBuilder::ADDITIONAL_DATA_COMMON_KEY];
 		}
 
 		// 3D Secure can be enabled but not run (e.g. admin panel order creation)

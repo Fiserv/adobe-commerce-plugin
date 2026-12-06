@@ -53,6 +53,7 @@ waitForElement('#customer-email-fieldset .note', function () {
 				}
 
 				let credentials = credsResponse["ch_credentials"];
+				fastlaneHelper.chSessionId(credentials["sessionId"]);
 
 				await chAdapter.initSdk(
 					window.checkoutConfig.payment['fiserv_commercehub'],
