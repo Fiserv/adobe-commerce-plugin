@@ -40,8 +40,7 @@ define(
             let orderData = getOrderData();
 
 			return {
-				orderData: orderData,
-                country: "US"
+				orderData: orderData
 			};
 		}
 

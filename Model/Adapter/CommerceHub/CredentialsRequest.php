@@ -33,8 +33,6 @@ class CredentialsRequest
 	const KEY_AMOUNT = "amount";
 	const KEY_BILLING_ADDRESS = "billingAddress";
 	const KEY_SHIPPING_ADDRESS = "shippingAddress";
-	const KEY_PAYMENT_TOKEN = "paymentToken";
-	const KEY_SOURCE = "source";
 	const KEY_3DS = "threeDSecure";
 	const KEY_CHECKOUT_INTERACTIONS = 'checkoutInteractions';
 	const KEY_TRANSACTION_DETAILS = "transactionDetails";
@@ -191,25 +189,21 @@ class CredentialsRequest
             if (isset($sessionData[self::KEY_SHIPPING_ADDRESS])) {
                 $payload[self::KEY_SHIPPING_ADDRESS] = $sessionData[self::KEY_SHIPPING_ADDRESS];
             }
+            $merchantCountry = $this->getMerchantCountry();
+            if ($merchantCountry) {
+                $payload[self::KEY_DYNAMIC_DESCRIPTORS] = ['address' => [self::KEY_COUNTRY => $merchantCountry]];
+            }
             return $payload;
         }
-	private function buildPaymentTokenSource(string $tokenData, string $customerId): array {
-		$token = $this->vaultUtils->getByGatewayToken($tokenData, self::CODE_PAYMENT_METHOD_COMMERCEHUB, $customerId);
-        if (is_null($token) || count($token) < 1) {
-            throw new \Exception("Unable to locate payment token for Commercehub payment session with source.");
-        }
-        $details = json_decode($token[0]["details"], true);
-        if (is_null($details) || !isset($details["expirationDate"])) {
-            throw new \Exception("Unable to locate payment token expiration date for Commercehub payment session with source.");
-        }
-        list($month, $year) = explode('/', $details["expirationDate"]);
-        return array(
-        "sourceType" => "PaymentToken",
-        "tokenData" => $tokenData,
-        "tokenSource" => "TRANSARMOR",
-        "card" => array("expirationMonth" => $month, "expirationYear" => $year)
-            );
-        }
+	/**
+	 * Merchant's country (Store Information > Country), falling back to General > Default Country.
+	 * The SDK rejects sdkData sessions whose config lacks dynamicDescriptors.address.country.
+	 */
+	private function getMerchantCountry() {
+		return $this->scopeConfig->getValue('general/store_information/country_id', ScopeInterface::SCOPE_STORE)
+			?: $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE);
+	}
+
 	/**
 	 * Retreive base url of Magento store
 	 *

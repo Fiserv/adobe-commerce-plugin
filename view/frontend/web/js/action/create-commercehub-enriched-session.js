@@ -133,8 +133,7 @@ define(
 				"locale" : localeModel.current(),
 				"customer" : customer,
 				"billingAddress" : billingAddress,
-				"shippingAddress" : shippingAddress,
-				"country" : "US"
+				"shippingAddress" : shippingAddress
 			};
 		}
 
