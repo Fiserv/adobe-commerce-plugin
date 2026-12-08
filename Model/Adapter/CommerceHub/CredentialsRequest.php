@@ -191,7 +191,7 @@ class CredentialsRequest
             if (isset($sessionData[self::KEY_SHIPPING_ADDRESS])) {
                 $payload[self::KEY_SHIPPING_ADDRESS] = $sessionData[self::KEY_SHIPPING_ADDRESS];
             }
-            $payload[self::KEY_DYNAMIC_DESCRIPTORS] = ['address' => [self::KEY_COUNTRY => $sessionData[self::KEY_COUNTRY] ?? $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE)]];
+            $payload[self::KEY_DYNAMIC_DESCRIPTORS] = ['address' => [self::KEY_COUNTRY => $sessionData[self::KEY_COUNTRY]]];
             return $payload;
         }
 	private function buildPaymentTokenSource(string $tokenData, string $customerId): array {
