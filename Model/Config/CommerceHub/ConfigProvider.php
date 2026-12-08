@@ -8,6 +8,8 @@ namespace Fiserv\Payments\Model\Config\CommerceHub;
 use Fiserv\Payments\Gateway\Config\CommerceHub\Config;
 use Magento\Checkout\Model\ConfigProviderInterface;
 use Magento\Framework\Session\SessionManagerInterface;
+use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Store\Model\ScopeInterface;
 use Fiserv\Payments\Model\Source\CommerceHub\MaskingMode;
 use Fiserv\Payments\Model\Source\CommerceHub\MaskingModeCvv;
 
@@ -40,6 +42,7 @@ class ConfigProvider implements ConfigProviderInterface
 	const THREE_D_SECURE_KEY = 'threeDSecure';
 	const VAULT_USE_CVV_KEY = 'vaultUseCvv';
     const ACCOUNT_VERIFICATION_ENABLED_KEY = 'accountVerificationEnabled';
+	const MERCHANT_COUNTRY_KEY = 'merchantCountry';
 
 	const INVALID_FIELDS_KEY = 'invalidFields';
 	const SURCHARGE_ENABLED_KEY = 'surchargeEnabled';
@@ -60,17 +63,25 @@ class ConfigProvider implements ConfigProviderInterface
 	private $session;
 
 	/**
+	 * @var ScopeConfigInterface
+	 */
+	private $scopeConfig;
+
+	/**
 	 * Constructor
 	 *
 	 * @param Config $config
 	 * @param SessionManagerInterface $session
+	 * @param ScopeConfigInterface $scopeConfig
 	 */
 	public function __construct(
 		Config $config,
-		SessionManagerInterface $session
+		SessionManagerInterface $session,
+		ScopeConfigInterface $scopeConfig
 	) {
 		$this->config = $config;
 		$this->session = $session;
+		$this->scopeConfig = $scopeConfig;
 	}
 
 	/**
@@ -103,6 +114,7 @@ class ConfigProvider implements ConfigProviderInterface
 			self::THREE_D_SECURE_KEY => $this->config->isThreeDSEnabled($storeId),
 			self::SURCHARGE_ENABLED_KEY => $this->config->isSurchargeEnabled($storeId),
             self::ACCOUNT_VERIFICATION_ENABLED_KEY => $this->config->isAccountVerificationEnabled($storeId),
+			self::MERCHANT_COUNTRY_KEY => $this->getMerchantCountry($storeId),
 		];
 
 		return [
@@ -112,6 +124,16 @@ class ConfigProvider implements ConfigProviderInterface
 		];
 	}
 	
+	/**
+	 * Merchant's country (Store Information > Country), falling back to General > Default Country.
+	 * Sent as dynamicDescriptors.address.country on sessions/create.
+	 */
+	private function getMerchantCountry($storeId)
+	{
+		return $this->scopeConfig->getValue('general/store_information/country_id', ScopeInterface::SCOPE_STORE, $storeId)
+			?: $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE, $storeId);
+	}
+
 	public function buildFormConfig($formId, $storeId)
 	{
 		$fieldsConfig = array();

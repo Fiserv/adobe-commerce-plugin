@@ -134,7 +134,7 @@ define(
 				"customer" : customer,
 				"billingAddress" : billingAddress,
 				"shippingAddress" : shippingAddress,
-				"country" : "US"
+				"country" : window.checkoutConfig?.payment?.fiserv_commercehub?.merchantCountry || undefined
 			};
 		}
 
