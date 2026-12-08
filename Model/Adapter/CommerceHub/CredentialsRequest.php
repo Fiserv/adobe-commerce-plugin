@@ -191,7 +191,9 @@ class CredentialsRequest
             if (isset($sessionData[self::KEY_SHIPPING_ADDRESS])) {
                 $payload[self::KEY_SHIPPING_ADDRESS] = $sessionData[self::KEY_SHIPPING_ADDRESS];
             }
-            $payload[self::KEY_DYNAMIC_DESCRIPTORS] = ['address' => [self::KEY_COUNTRY => $sessionData[self::KEY_COUNTRY]]];
+            if (isset($sessionData[self::KEY_COUNTRY])) {
+                $payload[self::KEY_DYNAMIC_DESCRIPTORS] = ['address' => [self::KEY_COUNTRY => $sessionData[self::KEY_COUNTRY]]];
+            }
             return $payload;
         }
 	private function buildPaymentTokenSource(string $tokenData, string $customerId): array {
