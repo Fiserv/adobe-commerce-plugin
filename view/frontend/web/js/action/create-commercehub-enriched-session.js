@@ -133,8 +133,7 @@ define(
 				"locale" : localeModel.current(),
 				"customer" : customer,
 				"billingAddress" : billingAddress,
-				"shippingAddress" : shippingAddress,
-				"country" : window.checkoutConfig?.payment?.fiserv_commercehub?.merchantCountry || undefined
+				"shippingAddress" : shippingAddress
 			};
 		}
 
