@@ -191,21 +191,9 @@ class CredentialsRequest
             if (isset($sessionData[self::KEY_SHIPPING_ADDRESS])) {
                 $payload[self::KEY_SHIPPING_ADDRESS] = $sessionData[self::KEY_SHIPPING_ADDRESS];
             }
-            // The SDK (v4.0.1+) rejects sdkData sessions whose config lacks dynamicDescriptors.address.country
-            $payload[self::KEY_DYNAMIC_DESCRIPTORS] = $this->getDynamicDescriptors($sessionData);
+            $payload[self::KEY_DYNAMIC_DESCRIPTORS] = ['address' => [self::KEY_COUNTRY => $sessionData[self::KEY_COUNTRY]];
             return $payload;
         }
-	private function getDynamicDescriptors(array $sessionData): array {
-		$merchantName = $sessionData[self::KEY_MERCHANT_NAME]
-			?? $this->scopeConfig->getValue('general/store_information/name', ScopeInterface::SCOPE_STORE);
-		$country = $sessionData[self::KEY_COUNTRY]
-			?? $this->scopeConfig->getValue('general/country/default', ScopeInterface::SCOPE_STORE);
-		$descriptors = ['address' => [self::KEY_COUNTRY => $country]];
-		if (!empty($merchantName)) {
-			$descriptors[self::KEY_MERCHANT_NAME] = $merchantName;
-		}
-		return $descriptors;
-	}
 	private function buildPaymentTokenSource(string $tokenData, string $customerId): array {
 		$token = $this->vaultUtils->getByGatewayToken($tokenData, self::CODE_PAYMENT_METHOD_COMMERCEHUB, $customerId);
         if (is_null($token) || count($token) < 1) {
