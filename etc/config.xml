@@ -35,7 +35,7 @@
 				<order_status>pending</order_status>
 				<logging_level>2</logging_level>
 				<currency>USD</currency>
-				<allowspecific>1</allowspecific>
+				<allowspecific>0</allowspecific>
 				<specificcountry>US</specificcountry>
 				<cc_types_ch_mapper><![CDATA[{"AMEX":"AE","DISCOVER":"DI","JCB":"JCB","MASTERCARD":"MC","VISA":"VI","DINERS":"DN","CUP":"UN"}]]></cc_types_ch_mapper>
 				<is_gateway>1</is_gateway>
