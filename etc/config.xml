@@ -35,7 +35,7 @@
 				<order_status>pending</order_status>
 				<logging_level>2</logging_level>
 				<currency>USD</currency>
-				<allowspecific>1</allowspecific>
+				<allowspecific>0</allowspecific>
 				<specificcountry>US</specificcountry>
 				<cc_types_ch_mapper><![CDATA[{"AMEX":"AE","DISCOVER":"DI","JCB":"JCB","MASTERCARD":"MC","VISA":"VI","DINERS":"DN","CUP":"UN"}]]></cc_types_ch_mapper>
 				<is_gateway>1</is_gateway>
@@ -310,7 +310,7 @@
 				<can_void>1</can_void>
 				<can_authorize_vault>1</can_authorize_vault>
 				<can_capture_vault>1</can_capture_vault>
-				<allowspecific>1</allowspecific>
+				<allowspecific>0</allowspecific>
 				<specificcountry>US</specificcountry>
 				<cashapp_button_theme>DARK</cashapp_button_theme>
 				<cashapp_button_shape>ROUND</cashapp_button_shape>
@@ -443,7 +443,7 @@
 				<can_refund>1</can_refund>
 				<can_refund_partial_per_invoice>0</can_refund_partial_per_invoice>
 				<can_void>1</can_void>
-				<allowspecific>1</allowspecific>
+				<allowspecific>0</allowspecific>
 				<specificcountry>US</specificcountry>
 				<group>fiserv_group</group>
 
