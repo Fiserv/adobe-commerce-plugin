@@ -116,33 +116,35 @@ define([
         },
 
         mountGooglePayComponent: async function (config) {
-            const buttonColor = config.googlepayButtonStyle ?? 'black';
-            const buttonType  = config.googlepayButtonType  ?? 'buy';
-            const googlepayComponent = await window.fiserv.components.googlePay({
-                data: {
-                    button: {
-                        parentElementId: 'googlepay-button-container',
-                        color: buttonColor,
-                        type:  buttonType,
-                        buttonSizeMode: 'fill'
-                    }
-                },
-                hooks: {
-                    onApprove: (data) => {
-                        this.onGooglePaySuccess(null, data);
-                    },
-                    onCancel: function () {
-                    },
-                    onError: () => {
-                        this.showError($t('Error during Google Pay checkout'));
-                    }
-                }
+            const container = document.getElementById('googlepay-button-container');
+            if (!container) {
+                throw new Error($t('Google Pay button container not found'));
+            }
+
+            const context = window.fiserv?.context?.();
+            if (!context) {
+                throw new Error($t('Fiserv SDK context not available'));
+            }
+
+            const googlepayButton = document.createElement('fiserv-google-pay-button');
+            googlepayButton.setAttribute('color', config.googlepayButtonStyle ?? 'black');
+            googlepayButton.setAttribute('type', config.googlepayButtonType ?? 'buy');
+
+            googlepayButton.addEventListener('fiserv-google-pay-success', () => {
+                this.onGooglePaySuccess(null, { paymentMethod: 'GOOGLE_PAY' });
+            });
+            googlepayButton.addEventListener('fiserv-google-pay-cancel', () => {
+            });
+            googlepayButton.addEventListener('fiserv-google-pay-error', (event) => {
+                const message = event?.detail?.message;
+                this.showError($t('Error during Google Pay checkout') + (message ? ': ' + message : ''));
             });
 
-            if (googlepayComponent) {
-                this.googlepayComponent = googlepayComponent;
-                this.googlepayInitialized = true;
-            }
+            container.replaceChildren(googlepayButton);
+            googlepayButton.provideContext(context);
+
+            this.googlepayComponent = googlepayButton;
+            this.googlepayInitialized = true;
         },
 
         getPaymentConfig: function () {
