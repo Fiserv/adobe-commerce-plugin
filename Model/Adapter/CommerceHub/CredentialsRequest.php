@@ -48,6 +48,7 @@ class CredentialsRequest
     const KEY_DYNAMIC_DESCRIPTORS = 'dynamicDescriptors';
     const KEY_MERCHANT_NAME = 'merchantName';
     const KEY_COUNTRY = 'country';
+    const KEY_SUB_MERCHANT_ID = 'subMerchantId';
 	const CODE_PAYMENT_METHOD_COMMERCEHUB = "fiserv_commercehub";
 	const CODE_PAYMENT_METHOD_PAYPAL = "fiserv_paypal";
 	// CommerceHub Credentials Response Keys
@@ -191,7 +192,10 @@ class CredentialsRequest
             }
             $merchantCountry = $this->getMerchantCountry();
             if ($merchantCountry) {
-                $payload[self::KEY_DYNAMIC_DESCRIPTORS] = ['address' => [self::KEY_COUNTRY => $merchantCountry]];
+                $payload[self::KEY_DYNAMIC_DESCRIPTORS] = [
+                    'address' => [self::KEY_COUNTRY => $merchantCountry],
+                    self::KEY_SUB_MERCHANT_ID => ''
+                ];
             }
             return $payload;
         }
