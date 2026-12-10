@@ -9,7 +9,7 @@
 			<argument name="infoBlockType" xsi:type="string">Fiserv\Payments\Block\CommerceHub\Info</argument>
 			<argument name="valueHandlerPool" xsi:type="object">FiservChargesValueHandlerPool</argument>
 			<argument name="validatorPool" xsi:type="object">FiservChargesValidatorPool</argument>
-			<argument name="commandPool" xsi:type="object">FiservChargesCommandPool</argument>
+			<argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
 		</arguments>
 	</virtualType>
 
@@ -83,7 +83,10 @@
 	</virtualType>
 
 	<!-- Command Pools -->
-	<virtualType name="FiservChargesCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
+	<!-- Shared CommerceHub pool: card, Apple Pay, Google Pay, Samsung Pay, Paze, PayPal, Venmo.
+	     authorize/sale/vault_* complete on v1/sessions/completions; settle, refund and void/cancel
+	     go to v1/payments/captures, /v1/payments/refunds and /v1/payments/cancels. -->
+	<virtualType name="FiservCommerceHubCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
 		<arguments>
 			<argument name="commands" xsi:type="array">
 				<item name="authorize" xsi:type="string">FiservChargesAuthorizeCommand</item>
@@ -100,21 +103,24 @@
 	</virtualType>
 
 	<!-- Vault Command Managers -->
-	<virtualType name="FiservChargesCommandManager" type="Magento\Payment\Gateway\Command\CommandManager">
+	<virtualType name="FiservCommerceHubCommandManager" type="Magento\Payment\Gateway\Command\CommandManager">
 		<arguments>
-			<argument name="commandPool" xsi:type="object">FiservChargesCommandPool</argument>
+			<argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
 		</arguments>
 	</virtualType>
 
 	<type name="Magento\Payment\Gateway\Command\CommandManagerPool">
 		<arguments>
 			<argument name="executors" xsi:type="array">
-				<item name="fiserv_commercehub" xsi:type="string">FiservChargesCommandManager</item>
-				<item name="fiserv_applepay" xsi:type="string">FiservChargesCommandManager</item>
-				<item name="fiserv_samsung_pay" xsi:type="string">FiservChargesCommandManager</item>
+				<item name="fiserv_commercehub" xsi:type="string">FiservCommerceHubCommandManager</item>
+				<item name="fiserv_applepay" xsi:type="string">FiservCommerceHubCommandManager</item>
+				<item name="fiserv_samsung_pay" xsi:type="string">FiservCommerceHubCommandManager</item>
 				<item name="fiserv_cashapp" xsi:type="string">FiservCashAppCommandManager</item>
 				<item name="fiserv_ach" xsi:type="string">FiservAchCommandManager</item>
 				<item name="fiserv_pay_by_link" xsi:type="string">FiservPayByLinkCommandManager</item>
+				<item name="fiserv_paypal" xsi:type="string">FiservCommerceHubCommandManager</item>
+				<item name="fiserv_venmo" xsi:type="string">FiservCommerceHubCommandManager</item>
+				<item name="fiserv_affirm" xsi:type="string">FiservAffirmCommandManager</item>
 			</argument>
 		</arguments>
 	</type>
@@ -131,7 +137,7 @@
 
 	<type name="Fiserv\Payments\Model\PayByLink\Method">
 		<arguments>
-			<argument name="commandPool" xsi:type="object">FiservChargesCommandPool</argument>
+			<argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
 		</arguments>
 	</type>
 
@@ -205,26 +211,15 @@
 		</arguments>
 	</virtualType>
 
-	<!-- Shared router configuration: pools, method map, default -->
+	<!-- Shared router configuration: pools, method map, default.
+	     Every paid method currently settles on the shared CommerceHub pool. To route a method elsewhere,
+	     add its pool under "pools" and map its normalized name (e.g. APPLEPAY) under "methodMap". -->
 	<type name="Fiserv\Payments\Gateway\Command\PayByLink\SecondaryTransactionRouter">
 		<arguments>
 			<argument name="pools" xsi:type="array">
-				<item name="commercehub" xsi:type="object">FiservChargesCommandPool</item>
-				<item name="wallet" xsi:type="object">FiservWalletCommandPool</item>
+				<item name="commercehub" xsi:type="object">FiservCommerceHubCommandPool</item>
 			</argument>
-			<argument name="methodMap" xsi:type="array">
-				<item name="CARD" xsi:type="string">commercehub</item>
-				<item name="PAYMENTCARD" xsi:type="string">commercehub</item>
-				<item name="CREDITCARD" xsi:type="string">commercehub</item>
-				<item name="APPLEPAY" xsi:type="string">commercehub</item>
-				<item name="APPLE" xsi:type="string">commercehub</item>
-				<item name="GOOGLEPAY" xsi:type="string">commercehub</item>
-				<item name="GOOGLE" xsi:type="string">commercehub</item>
-				<item name="PAYPAL" xsi:type="string">wallet</item>
-				<item name="PAYPALWALLET" xsi:type="string">wallet</item>
-				<item name="VENMO" xsi:type="string">wallet</item>
-				<item name="VENMOWALLET" xsi:type="string">wallet</item>
-			</argument>
+			<argument name="methodMap" xsi:type="array"/>
 			<argument name="defaultPoolKey" xsi:type="string">commercehub</argument>
 		</arguments>
 	</type>
@@ -264,7 +259,7 @@
 
 	<virtualType name="FiservChargesCaptureCommand" type="Fiserv\Payments\Gateway\Command\CommerceHub\CaptureStrategyCommand">
 		<arguments>
-			<argument name="commandPool" xsi:type="object">FiservChargesCommandPool</argument>
+			<argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
 		</arguments>
 	</virtualType>
 
@@ -741,7 +736,7 @@
             <argument name="infoBlockType" xsi:type="string">Fiserv\Payments\Block\PayPal\PayPalInfo</argument>
             <argument name="valueHandlerPool" xsi:type="object">FiservVenmoValueHandlerPool</argument>
             <argument name="validatorPool" xsi:type="object">FiservWalletValidatorPool</argument>
-            <argument name="commandPool" xsi:type="object">FiservWalletCommandPool</argument>
+            <argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
         </arguments>
     </virtualType>
 
@@ -753,7 +748,7 @@
 			<argument name="infoBlockType" xsi:type="string">Fiserv\Payments\Block\PayPal\PayPalInfo</argument>
 			<argument name="valueHandlerPool" xsi:type="object">FiservPayPalValueHandlerPool</argument>
 			<argument name="validatorPool" xsi:type="object">FiservWalletValidatorPool</argument>
-			<argument name="commandPool" xsi:type="object">FiservWalletCommandPool</argument>
+			<argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
 		</arguments>
 	</virtualType>
 
@@ -822,69 +817,6 @@
             </argument>
         </arguments>
     </virtualType>
-
-	<!-- PayPal / Venmo: primary transactions use the shared Sessions requests (v1/sessions/completions),
-	     secondary transactions the shared v1/payments/* commands. Capture/settle keep the async-tolerant Affirm path. -->
-	<virtualType name="FiservWalletCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
-		<arguments>
-			<argument name="commands" xsi:type="array">
-				<item name="authorize" xsi:type="string">FiservWalletAuthorizeCommand</item>
-				<item name="capture" xsi:type="string">FiservAffirmCaptureCommand</item>
-				<item name="sale" xsi:type="string">FiservWalletSaleCommand</item>
-				<item name="settle" xsi:type="string">FiservAffirmSettleCommand</item>
-				<item name="refund" xsi:type="string">FiservChargesRefundCommand</item>
-				<item name="void" xsi:type="string">FiservChargesCancelCommand</item>
-				<item name="cancel" xsi:type="string">FiservChargesCancelCommand</item>
-			</argument>
-		</arguments>
-	</virtualType>
-
-	<virtualType name="FiservWalletCommandManager" type="Magento\Payment\Gateway\Command\CommandManager">
-		<arguments>
-			<argument name="commandPool" xsi:type="object">FiservWalletCommandPool</argument>
-		</arguments>
-	</virtualType>
-
-	<type name="Magento\Payment\Gateway\Command\CommandManagerPool">
-		<arguments>
-			<argument name="executors" xsi:type="array">
-				<item name="fiserv_paypal" xsi:type="string">FiservWalletCommandManager</item>
-				<item name="fiserv_venmo" xsi:type="string">FiservWalletCommandManager</item>
-				<item name="fiserv_affirm" xsi:type="string">FiservWalletCommandManager</item>
-			</argument>
-		</arguments>
-	</type>
-
-	<virtualType name="FiservWalletAuthorizeCommand" type="FiservChargesAuthorizeCommand">
-		<arguments>
-			<argument name="handler" xsi:type="object">FiservWalletAuthorizeHandler</argument>
-		</arguments>
-	</virtualType>
-
-	<virtualType name="FiservWalletSaleCommand" type="FiservChargesSaleCommand">
-		<arguments>
-			<argument name="handler" xsi:type="object">FiservWalletAuthorizeHandler</argument>
-		</arguments>
-	</virtualType>
-
-	<!-- Response Handlers -->
-	<virtualType name="FiservWalletAuthorizeHandler" type="Magento\Payment\Gateway\Response\HandlerChain">
-		<arguments>
-			<argument name="handlers" xsi:type="array">
-				<item name="payment_details" xsi:type="string">Fiserv\Payments\Gateway\Response\CommerceHub\PaymentDetailsHandler</item>
-				<item name="vault_details" xsi:type="string">Fiserv\Payments\Gateway\Response\PayPal\PayPalVaultDetailsHandler</item>
-			</argument>
-		</arguments>
-	</virtualType>
-
-	<virtualType name="FiservWalletSettleHandler" type="Magento\Payment\Gateway\Response\HandlerChain">
-		<arguments>
-			<argument name="handlers" xsi:type="array">
-				<item name="payment_details" xsi:type="string">Fiserv\Payments\Gateway\Response\CommerceHub\PaymentDetailsHandler</item>
-				<!-- <item name="settlement" xsi:type="string">Fiserv\Payments\Gateway\Response\CommerceHub\SettleHandler</item> -->
-			</argument>
-		</arguments>
-	</virtualType>
 
 	<type name="Fiserv\Payments\Gateway\Response\PayPal\PayPalVaultDetailsHandler">
 		<arguments>
@@ -1144,7 +1076,7 @@
 			<argument name="infoBlockType" xsi:type="string">Fiserv\Payments\Block\ApplePay\ApplePayInfo</argument>
 			<argument name="valueHandlerPool" xsi:type="object">FiservApplePayValueHandlerPool</argument>
 			<argument name="validatorPool" xsi:type="object">FiservChargesValidatorPool</argument>
-			<argument name="commandPool" xsi:type="object">FiservChargesCommandPool</argument>
+			<argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
 		</arguments>
 	</virtualType>
 
@@ -1180,7 +1112,7 @@
 			<argument name="infoBlockType" xsi:type="string">Fiserv\Payments\Block\ApplePay\ApplePayInfo</argument>
 			<argument name="valueHandlerPool" xsi:type="object">FiservPazeValueHandlerPool</argument>
 			<argument name="validatorPool" xsi:type="object">FiservChargesValidatorPool</argument>
-			<argument name="commandPool" xsi:type="object">FiservChargesCommandPool</argument>
+			<argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
 		</arguments>
 	</virtualType>
 
@@ -1243,13 +1175,42 @@
     <virtualType name="FiservAffirmCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
         <arguments>
             <argument name="commands" xsi:type="array">
-                <item name="authorize" xsi:type="string">FiservWalletAuthorizeCommand</item>
+                <item name="authorize" xsi:type="string">FiservAffirmAuthorizeCommand</item>
                 <item name="capture" xsi:type="string">FiservAffirmCaptureCommand</item>
                 <item name="sale" xsi:type="string">FiservAffirmSaleCommand</item>
                 <item name="settle" xsi:type="string">FiservAffirmSettleCommand</item>
                 <item name="refund" xsi:type="string">FiservChargesRefundCommand</item>
                 <item name="void" xsi:type="string">FiservChargesCancelCommand</item>
                 <item name="cancel" xsi:type="string">FiservChargesCancelCommand</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="FiservAffirmCommandManager" type="Magento\Payment\Gateway\Command\CommandManager">
+        <arguments>
+            <argument name="commandPool" xsi:type="object">FiservAffirmCommandPool</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="FiservAffirmAuthorizeCommand" type="FiservChargesAuthorizeCommand">
+        <arguments>
+            <argument name="handler" xsi:type="object">FiservAffirmAuthorizeHandler</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="FiservAffirmAuthorizeHandler" type="Magento\Payment\Gateway\Response\HandlerChain">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="payment_details" xsi:type="string">Fiserv\Payments\Gateway\Response\CommerceHub\PaymentDetailsHandler</item>
+                <item name="vault_details" xsi:type="string">Fiserv\Payments\Gateway\Response\PayPal\PayPalVaultDetailsHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="FiservAffirmSettleHandler" type="Magento\Payment\Gateway\Response\HandlerChain">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="payment_details" xsi:type="string">Fiserv\Payments\Gateway\Response\CommerceHub\PaymentDetailsHandler</item>
             </argument>
         </arguments>
     </virtualType>
@@ -1287,7 +1248,7 @@
     <!-- Affirm async settle handler - skip standard settle when PROCESSING -->
     <virtualType name="FiservAffirmAsyncSettleHandler" type="Fiserv\Payments\Gateway\Response\CommerceHub\AsyncSettleHandler">
         <arguments>
-            <argument name="defaultHandler" xsi:type="object">FiservWalletSettleHandler</argument>
+            <argument name="defaultHandler" xsi:type="object">FiservAffirmSettleHandler</argument>
             <argument name="pendingInquiryHandler" xsi:type="object">Fiserv\Payments\Gateway\Response\CommerceHub\PendingInquiryHandler</argument>
             <argument name="asyncOrderPendingHandler" xsi:type="object">Fiserv\Payments\Gateway\Response\CommerceHub\AsyncOrderPendingHandler</argument>
         </arguments>
@@ -1430,7 +1391,7 @@
             <argument name="infoBlockType" xsi:type="string">Fiserv\Payments\Block\ApplePay\ApplePayInfo</argument>
             <argument name="valueHandlerPool" xsi:type="object">FiservSamsungPayValueHandlerPool</argument>
             <argument name="validatorPool" xsi:type="object">FiservChargesValidatorPool</argument>
-            <argument name="commandPool" xsi:type="object">FiservChargesCommandPool</argument>
+            <argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
         </arguments>
     </virtualType>
 
@@ -1608,7 +1569,7 @@
 			<argument name="infoBlockType" xsi:type="string">Magento\Payment\Block\ConfigurableInfo</argument>
 			<argument name="valueHandlerPool" xsi:type="object">FiservGooglePayValueHandlerPool</argument>
 			<argument name="validatorPool" xsi:type="object">FiservChargesValidatorPool</argument>
-			<argument name="commandPool" xsi:type="object">FiservChargesCommandPool</argument>
+			<argument name="commandPool" xsi:type="object">FiservCommerceHubCommandPool</argument>
 		</arguments>
 	</virtualType>
 
@@ -1634,7 +1595,6 @@
 			<argument name="methodCode" xsi:type="const">Fiserv\Payments\Model\Config\GooglePay\ConfigProvider::CODE</argument>
 		</arguments>
 	</type>
-
 
 	<type name="Magento\Checkout\Model\CompositeConfigProvider">
 		<arguments>

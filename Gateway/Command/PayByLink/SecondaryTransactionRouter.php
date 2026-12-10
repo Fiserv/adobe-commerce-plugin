@@ -22,7 +22,7 @@ use Magento\Payment\Gateway\Data\PaymentDataObjectInterface;
  * URL and persisted on the order payment as `pbl_paid_method`
  * (see {@see \Fiserv\Payments\Model\PayByLink\PaymentLinkHandler::updateOrderStatus}).
  * This router reads that value, resolves the matching underlying command pool
- * (e.g. CommerceHub card pool, Orders API pool for PayPal/Venmo) and forwards
+ * (today every paid method uses the shared CommerceHub pool) and forwards
  * the same command code to it.
  */
 class SecondaryTransactionRouter implements CommandInterface
