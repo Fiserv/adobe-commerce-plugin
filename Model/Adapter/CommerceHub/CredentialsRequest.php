@@ -39,8 +39,6 @@ class CredentialsRequest
 	const KEY_AUTHENTICATION_3DS = "authentication3DS";
 	const KEY_ADDITIONAL_DATA_COMMON = "additionalDataCommon";
 	const KEY_ADDITIONAL_DATA = "additionalData";
-	const KEY_PAYMENT_TYPE_INDICATOR = "paymentTypeIndicator";
-	const PAYMENT_TYPE_INDICATOR_P2P = "PERSON_TO_PERSON";
 	const KEY_ECOM_URL = "ecomUrl";
 	const KEY_PROVIDER_CREDENTIALS = "providerCredentials";
 	const KEY_API_KEY = "apiKey";
