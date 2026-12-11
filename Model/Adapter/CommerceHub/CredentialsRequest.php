@@ -51,6 +51,7 @@ class CredentialsRequest
     const KEY_MERCHANT_NAME = 'merchantName';
     const KEY_COUNTRY = 'country';
     const KEY_SUB_MERCHANT_ID = 'subMerchantId';
+    const SUB_MERCHANT_ID = 'SubMID123456';
 	const CODE_PAYMENT_METHOD_COMMERCEHUB = "fiserv_commercehub";
 	const CODE_PAYMENT_METHOD_PAYPAL = "fiserv_paypal";
 	// CommerceHub Credentials Response Keys
@@ -196,7 +197,7 @@ class CredentialsRequest
             if ($merchantCountry) {
                 $payload[self::KEY_DYNAMIC_DESCRIPTORS] = [
                     'address' => [self::KEY_COUNTRY => $merchantCountry],
-                    self::KEY_SUB_MERCHANT_ID => ''
+                    self::KEY_SUB_MERCHANT_ID => self::SUB_MERCHANT_ID
                 ];
             }
             $payload[self::KEY_ADDITIONAL_DATA_COMMON] = [
