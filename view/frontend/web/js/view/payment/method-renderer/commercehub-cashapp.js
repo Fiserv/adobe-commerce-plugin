@@ -77,6 +77,11 @@ define([
 
             this.isChecked.subscribe((method) => {
                 if (method === this.getCode()) {
+                    if (this.rejectUnsupportedCurrency()) {
+                        selectPaymentMethodAction(null);
+                        checkoutData.setSelectedPaymentMethod(null);
+                        return;
+                    }
                     this.loadCashAppForm();
                 } else {
                     this.destroyCashApp();
@@ -326,6 +331,23 @@ define([
             return '';
         },
 
+        /**
+         * Shows the currency error and reports whether Cash App must not be selected.
+         * @returns {boolean}
+         */
+        rejectUnsupportedCurrency: function () {
+            this.currencyError(this.getCurrencyError());
+            if (!this.currencyError()) {
+                return false;
+            }
+
+            globalMessageList.addErrorMessage({
+                message: this.currencyError()
+            });
+
+            return true;
+        },
+
         getPaymentConfig: function () {
             return window.checkoutConfig?.payment?.[this.getCode()] || {};
         },
@@ -370,6 +392,11 @@ define([
          * set this method on the quote, or isChecked() never matches getCode() and the form stays collapsed.
          */
         selectPaymentMethod: function () {
+            // Returning false makes the click binding preventDefault, so the radio reverts and the form never opens.
+            if (this.rejectUnsupportedCurrency()) {
+                return false;
+            }
+
             selectPaymentMethodAction(Object.assign(this.getData(), { method: this.getCode() }));
             checkoutData.setSelectedPaymentMethod(this.item.method);
 
