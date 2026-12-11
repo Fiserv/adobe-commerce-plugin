@@ -1057,7 +1057,6 @@
 		</arguments>
 	</virtualType>
 
-	<!-- Cash App Pay is USD only; "global" runs in Adapter::validate() before the order is placed -->
 	<virtualType name="FiservCashAppValidatorPool" type="Magento\Payment\Gateway\Validator\ValidatorPool">
 		<arguments>
 			<argument name="validators" xsi:type="array">
