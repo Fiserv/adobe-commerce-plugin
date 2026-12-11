@@ -1052,8 +1052,18 @@
 			<argument name="formBlockType" xsi:type="string">Fiserv\Payments\Block\CommerceHub\Form</argument>
 			<argument name="infoBlockType" xsi:type="string">Magento\Payment\Block\ConfigurableInfo</argument>
 			<argument name="valueHandlerPool" xsi:type="object">FiservCashAppValueHandlerPool</argument>
-			<argument name="validatorPool" xsi:type="object">FiservChargesValidatorPool</argument>
+			<argument name="validatorPool" xsi:type="object">FiservCashAppValidatorPool</argument>
 			<argument name="commandPool" xsi:type="object">FiservCashAppCommandPool</argument>
+		</arguments>
+	</virtualType>
+
+	<!-- Cash App Pay is USD only; "global" runs in Adapter::validate() before the order is placed -->
+	<virtualType name="FiservCashAppValidatorPool" type="Magento\Payment\Gateway\Validator\ValidatorPool">
+		<arguments>
+			<argument name="validators" xsi:type="array">
+				<item name="country" xsi:type="string">FiservCommerceHubCountryValidator</item>
+				<item name="global" xsi:type="string">Fiserv\Payments\Gateway\Validator\CashApp\CurrencyValidator</item>
+			</argument>
 		</arguments>
 	</virtualType>
 

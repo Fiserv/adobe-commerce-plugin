@@ -54,6 +54,7 @@ class ConfigProvider implements ConfigProviderInterface
 					'merchantId' => $this->commerceHubConfig->getMerchantId($storeId),
 					'terminalId' => $this->commerceHubConfig->getTerminalId($storeId),
 					'environment' => $this->commerceHubConfig->getApiEnvironment($storeId),
+					'allowedCurrency' => CashAppConfig::ALLOWED_CURRENCY,
 					'buttonConfig' => [
 						'theme' => $this->cashAppConfig->getButtonTheme($storeId),
 						'shape' => $this->cashAppConfig->getButtonShape($storeId),
