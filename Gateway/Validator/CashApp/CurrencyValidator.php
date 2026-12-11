@@ -30,7 +30,7 @@ class CurrencyValidator extends AbstractValidator
 			if (strtoupper((string) $currency) !== Config::ALLOWED_CURRENCY) {
 				return $this->createResult(
 					false,
-					[__('Cash App Pay can only be processed in USD. Please change your currency to USD or choose another payment method.')]
+					[__('Cash App Pay can only be processed in USD.')]
 				);
 			}
 		}
