@@ -310,11 +310,6 @@ define([
             }
         },
 
-        /**
-         * The session is created in the base currency and the charge is sent in the quote currency,
-         * so both must be USD. Unknown codes are left to the server-side CurrencyValidator.
-         * @returns {string}
-         */
         getCurrencyError: function () {
             const allowed = this.getPaymentConfig().allowedCurrency || 'USD';
             const totals = quote.totals() || {};
@@ -392,7 +387,6 @@ define([
          * set this method on the quote, or isChecked() never matches getCode() and the form stays collapsed.
          */
         selectPaymentMethod: function () {
-            // Returning false makes the click binding preventDefault, so the radio reverts and the form never opens.
             if (this.rejectUnsupportedCurrency()) {
                 return false;
             }

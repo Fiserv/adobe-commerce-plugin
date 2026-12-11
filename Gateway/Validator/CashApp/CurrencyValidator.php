@@ -7,10 +7,6 @@ use Magento\Payment\Gateway\Validator\ResultInterface;
 
 /**
  * Cash App Pay can only be processed in USD.
- *
- * Registered as the "global" validator so Adapter::validate() rejects the order before any
- * CommerceHub call. Both currencies are checked: the session is created in the base currency
- * and the charge is sent in the quote/order currency.
  */
 class CurrencyValidator extends AbstractValidator
 {
