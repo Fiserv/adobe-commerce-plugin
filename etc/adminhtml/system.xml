@@ -1313,6 +1313,12 @@
 						<source_model>Fiserv\Payments\Model\Source\CommerceHub\TransactionType</source_model>
 						<config_path>payment/fiserv_samsung_pay/payment_action</config_path>
 					</field>
+					<field id="samsung_pay_sub_merchant_id" translate="label comment" type="text" sortOrder="7" showInDefault="1" showInWebsite="1" showInStore="0">
+						<label>Sub-Merchant ID</label>
+						<validate>validate-length maximum-length-1024</validate>
+						<config_path>payment/fiserv_samsung_pay/sub_merchant_id</config_path>
+						<comment>Sent as dynamicDescriptors.subMerchantId on Samsung Pay sessions.</comment>
+					</field>
 					<field id="samsung_pay_button_color" translate="label comment tooltip" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="0">
 						<label>Samsung Pay Button Color</label>
 						<comment>Set the color for the Samsung Pay button (e.g., black, white).</comment>
@@ -1367,6 +1373,12 @@
 					<label>Charge Type</label>
 					<source_model>Fiserv\Payments\Model\Source\CommerceHub\TransactionType</source_model>
 					<config_path>payment/fiserv_googlepay/payment_action</config_path>
+				</field>
+				<field id="googlepay_sub_merchant_id" translate="label comment" type="text" sortOrder="4" showInDefault="1" showInWebsite="1" showInStore="0">
+					<label>Sub-Merchant ID</label>
+					<validate>validate-length maximum-length-1024</validate>
+					<config_path>payment/fiserv_googlepay/sub_merchant_id</config_path>
+					<comment>Sent as dynamicDescriptors.subMerchantId on Google Pay sessions.</comment>
 				</field>
 				<field id="googlepay_button_style" translate="label" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="0">
 					<label>Button Color</label>
