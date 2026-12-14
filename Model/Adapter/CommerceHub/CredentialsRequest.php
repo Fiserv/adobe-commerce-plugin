@@ -48,8 +48,12 @@ class CredentialsRequest
     const KEY_DYNAMIC_DESCRIPTORS = 'dynamicDescriptors';
     const KEY_MERCHANT_NAME = 'merchantName';
     const KEY_COUNTRY = 'country';
+    const KEY_SUB_MERCHANT_ID = 'subMerchantId';
 	const CODE_PAYMENT_METHOD_COMMERCEHUB = "fiserv_commercehub";
 	const CODE_PAYMENT_METHOD_PAYPAL = "fiserv_paypal";
+	const CODE_PAYMENT_METHOD_GOOGLEPAY = "fiserv_googlepay";
+	const CODE_PAYMENT_METHOD_SAMSUNG_PAY = "fiserv_samsung_pay";
+	const SUB_MERCHANT_ID_PAYMENT_CODES = [self::CODE_PAYMENT_METHOD_GOOGLEPAY, self::CODE_PAYMENT_METHOD_SAMSUNG_PAY];
 	// CommerceHub Credentials Response Keys
 	const KEY_SYMMETRIC_ENCRYPTION_ALGO = 'symmetricEncryptionAlgorithm';
 	const KEY_ACCESS_TOKEN = 'accessToken';
@@ -114,9 +118,10 @@ class CredentialsRequest
 	public function requestCredentials(array $sessionData) {
 		$this->logger->logInfo(1, "Initiating Credentials Request");
 		$intent = $this->determineIntent($sessionData);
+		$subMerchantId = $this->getSubMerchantId((string) ($sessionData[self::KEY_PAYMENT_CODE] ?? ''));
 		unset($sessionData[self::KEY_PAYMENT_CODE], $sessionData[self::KEY_IS_TOKENIZATION]);
 		$sessionData[self::KEY_SESSION][self::KEY_INTENT] = $intent;
-		$data = $this->getCredentialsPayload($this->getMerchantId(), $sessionData);
+		$data = $this->getCredentialsPayload($this->getMerchantId(), $sessionData, $subMerchantId);
 		$this->logger->logDebug(3, "Credentials Request Payload\n" . json_encode($data, JSON_PRETTY_PRINT));
 		$chResponse = $this->httpAdapter->sendRequest($data, self::CREDENTIALS_ENDPOINT);
 		$result = $this->parseChCredentialsResponse($chResponse);
@@ -149,6 +154,19 @@ class CredentialsRequest
 			? self::INTENT_CAPTURE
 			: self::INTENT_AUTHORIZE;
 	}
+	/**
+	 * Admin-configured sub-merchant ID for the payment method
+	 * Only Google Pay and Samsung Pay atm as of 12/11/26 - Further docs are required
+	 */
+	private function getSubMerchantId(string $paymentCode): string {
+		if (!in_array($paymentCode, self::SUB_MERCHANT_ID_PAYMENT_CODES, true)) {
+			return '';
+		}
+		return trim((string) $this->scopeConfig->getValue(
+			'payment/' . $paymentCode . '/sub_merchant_id',
+			ScopeInterface::SCOPE_STORE
+		));
+	}
 	private function parseChCredentialsResponse($chResponse) {
 	    $statusCode = $chResponse->getStatusCode();
         $body = $chResponse->getBody();
@@ -171,7 +189,7 @@ class CredentialsRequest
 	/**
 	* Build the request body for POST /ch/v1/sessions/create.
     */
-	private function getCredentialsPayload($merchantId, $sessionData) {
+	private function getCredentialsPayload($merchantId, $sessionData, $subMerchantId = '') {
 		$intent = $sessionData[self::KEY_SESSION]['intent'] ?? self::INTENT_AUTHORIZE;
         $payload = [
             self::KEY_MERCHANT_DETAILS => [
@@ -191,8 +209,14 @@ class CredentialsRequest
             }
             $merchantCountry = $this->getMerchantCountry();
             if ($merchantCountry) {
-                $payload[self::KEY_DYNAMIC_DESCRIPTORS] = ['address' => [self::KEY_COUNTRY => $merchantCountry]];
+                $payload[self::KEY_DYNAMIC_DESCRIPTORS]['address'] = [self::KEY_COUNTRY => $merchantCountry];
             }
+            if ($subMerchantId !== '') {
+                $payload[self::KEY_DYNAMIC_DESCRIPTORS][self::KEY_SUB_MERCHANT_ID] = $subMerchantId;
+            }
+            $payload[self::KEY_ADDITIONAL_DATA_COMMON] = [
+                self::KEY_ADDITIONAL_DATA => [self::KEY_PAYMENT_TYPE_INDICATOR => self::PAYMENT_TYPE_INDICATOR_P2P],
+            ];
             return $payload;
         }
 	/**
