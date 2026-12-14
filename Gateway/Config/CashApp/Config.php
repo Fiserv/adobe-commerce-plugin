@@ -11,6 +11,8 @@ class Config extends \Magento\Payment\Gateway\Config\Config
 	const KEY_BUTTON_SIZE = 'cashapp_button_size';
 	const KEY_BUTTON_WIDTH = 'cashapp_button_width';
 
+	const ALLOWED_CURRENCY = 'USD';
+
 	const DEFAULT_BUTTON_THEME = 'DARK';
 	const DEFAULT_BUTTON_SHAPE = 'ROUND';
 	const DEFAULT_BUTTON_SIZE = 'MEDIUM';

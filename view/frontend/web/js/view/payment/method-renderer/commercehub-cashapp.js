@@ -6,6 +6,8 @@ define([
     'Fiserv_Payments/js/ch-adapter',
     'Fiserv_Payments/js/action/create-commercehub-enriched-session',
     'Magento_Checkout/js/model/quote',
+    'Magento_Checkout/js/checkout-data',
+    'Magento_Checkout/js/action/select-payment-method',
     'ko',
     'mage/translate'
 ], function (
@@ -16,6 +18,8 @@ define([
     chAdapter,
     chSession,
     quote,
+    checkoutData,
+    selectPaymentMethodAction,
     ko,
     $t
 ) {
@@ -47,7 +51,8 @@ define([
             this._super().observe([
                 'active',
                 'selectedToken',
-                'savePaymentMethod'
+                'savePaymentMethod',
+                'currencyError'
             ]);
 
             return this;
@@ -64,6 +69,7 @@ define([
                 : '';
             this.canSave = Boolean(config.canSave);
             this.selectedToken(this.savedTokenHash);
+            this.currencyError(this.getCurrencyError());
 
             this.selectedToken.subscribe(() => this.restartCashApp());
 
@@ -71,6 +77,11 @@ define([
 
             this.isChecked.subscribe((method) => {
                 if (method === this.getCode()) {
+                    if (this.rejectUnsupportedCurrency()) {
+                        selectPaymentMethodAction(null);
+                        checkoutData.setSelectedPaymentMethod(null);
+                        return;
+                    }
                     this.loadCashAppForm();
                 } else {
                     this.destroyCashApp();
@@ -123,7 +134,9 @@ define([
         },
 
         loadCashAppForm: async function () {
-            if (this.selectedToken() || !this.isPlaceOrderActionAllowed()) {
+            // Cash App Pay is USD only; don't create a session the gateway will reject.
+            this.currencyError(this.getCurrencyError());
+            if (this.currencyError() || this.selectedToken() || !this.isPlaceOrderActionAllowed()) {
                 return;
             }
 
@@ -297,6 +310,39 @@ define([
             }
         },
 
+        getCurrencyError: function () {
+            const allowed = this.getPaymentConfig().allowedCurrency || 'USD';
+            const totals = quote.totals() || {};
+            const quoteData = window.checkoutConfig?.quoteData || {};
+            const currencies = [
+                totals.quote_currency_code || quoteData.quote_currency_code,
+                totals.base_currency_code || quoteData.base_currency_code
+            ].filter(Boolean);
+
+            if (currencies.some((code) => String(code).toUpperCase() !== allowed)) {
+                return $t('Cash App Pay can only be processed in USD. Please change your currency to USD or choose another payment method.');
+            }
+
+            return '';
+        },
+
+        /**
+         * Shows the currency error and reports whether Cash App must not be selected.
+         * @returns {boolean}
+         */
+        rejectUnsupportedCurrency: function () {
+            this.currencyError(this.getCurrencyError());
+            if (!this.currencyError()) {
+                return false;
+            }
+
+            globalMessageList.addErrorMessage({
+                message: this.currencyError()
+            });
+
+            return true;
+        },
+
         getPaymentConfig: function () {
             return window.checkoutConfig?.payment?.[this.getCode()] || {};
         },
@@ -334,6 +380,21 @@ define([
                     is_active_payment_token_enabler: Boolean(this.canSave && this.savePaymentMethod())
                 }
             };
+        },
+
+        /**
+         * getData() reports the vault code when a saved token is selected; selecting the radio must still
+         * set this method on the quote, or isChecked() never matches getCode() and the form stays collapsed.
+         */
+        selectPaymentMethod: function () {
+            if (this.rejectUnsupportedCurrency()) {
+                return false;
+            }
+
+            selectPaymentMethodAction(Object.assign(this.getData(), { method: this.getCode() }));
+            checkoutData.setSelectedPaymentMethod(this.item.method);
+
+            return true;
         },
 
         getCode: function () {
