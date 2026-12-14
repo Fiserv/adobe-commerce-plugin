@@ -53,13 +53,17 @@
 		</div>
 		<!-- /ko -->
 
+		<div class="message error" role="alert" data-bind="visible: currencyError">
+			<span data-bind="text: currencyError"></span>
+		</div>
+
 		<!-- Buttons -->
-		<div data-bind="visible: isPlaceOrderActionAllowed() && !selectedToken(), afterRender: initializeCashApp" id="cashapp-button-container"></div>
+		<div data-bind="visible: isPlaceOrderActionAllowed() && !selectedToken() && !currencyError(), afterRender: initializeCashApp" id="cashapp-button-container"></div>
 
 		<div class="actions-toolbar" data-bind="visible: selectedToken">
 			<div class="primary">
 				<button class="action primary checkout" type="submit"
-					data-bind="click: placeOrder, enable: isPlaceOrderActionAllowed() && isChecked() === getCode(), attr: {title: $t('Place Order')}">
+					data-bind="click: placeOrder, enable: isPlaceOrderActionAllowed() && isChecked() === getCode() && !currencyError(), attr: {title: $t('Place Order')}">
 					<span data-bind="i18n: 'Place Order'"></span>
 				</button>
 			</div>
