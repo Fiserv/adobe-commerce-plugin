@@ -51,6 +51,9 @@ class CredentialsRequest
     const KEY_SUB_MERCHANT_ID = 'subMerchantId';
 	const CODE_PAYMENT_METHOD_COMMERCEHUB = "fiserv_commercehub";
 	const CODE_PAYMENT_METHOD_PAYPAL = "fiserv_paypal";
+	const CODE_PAYMENT_METHOD_GOOGLEPAY = "fiserv_googlepay";
+	const CODE_PAYMENT_METHOD_SAMSUNG_PAY = "fiserv_samsung_pay";
+	const SUB_MERCHANT_ID_PAYMENT_CODES = [self::CODE_PAYMENT_METHOD_GOOGLEPAY, self::CODE_PAYMENT_METHOD_SAMSUNG_PAY];
 	// CommerceHub Credentials Response Keys
 	const KEY_SYMMETRIC_ENCRYPTION_ALGO = 'symmetricEncryptionAlgorithm';
 	const KEY_ACCESS_TOKEN = 'accessToken';
@@ -156,7 +159,7 @@ class CredentialsRequest
 	 * Only Google Pay and Samsung Pay atm as of 12/11/26 - Further docs are required
 	 */
 	private function getSubMerchantId(string $paymentCode): string {
-		if (!$paymentCode) {
+		if (!in_array($paymentCode, self::SUB_MERCHANT_ID_PAYMENT_CODES, true)) {
 			return '';
 		}
 		return trim((string) $this->scopeConfig->getValue(
