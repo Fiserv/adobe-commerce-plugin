@@ -214,9 +214,6 @@ class CredentialsRequest
             if ($subMerchantId !== '') {
                 $payload[self::KEY_DYNAMIC_DESCRIPTORS][self::KEY_SUB_MERCHANT_ID] = $subMerchantId;
             }
-            $payload[self::KEY_ADDITIONAL_DATA_COMMON] = [
-                self::KEY_ADDITIONAL_DATA => [self::KEY_PAYMENT_TYPE_INDICATOR => self::PAYMENT_TYPE_INDICATOR_P2P],
-            ];
             return $payload;
         }
 	/**
