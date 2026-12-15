@@ -19,7 +19,8 @@
 		</div>
 
 		<!-- Buttons -->
-		<div data-bind="visible: isPlaceOrderActionAllowed" id="paypal-button-container"></div>
+		<div data-bind="visible: isPlaceOrderActionAllowed() && isPayPalActive()" id="paypal-button-container"></div>
+		<div data-bind="visible: isPlaceOrderActionAllowed() && isPayLaterActive()" id="paypal-paylater-button-container"></div>
 
 		<div class="privacyPolicy">
 			<span class="privacy-icon"></span><span><!-- ko i18n: 'Payments Powered by Fiserv.'--><!-- /ko --></span>&nbsp; <a target="_blank" href="https://www.fiserv.com/privacy"><!-- ko i18n: 'Privacy Notice'--><!-- /ko --></a>.
