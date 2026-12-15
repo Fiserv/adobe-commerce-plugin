@@ -2,7 +2,6 @@
 namespace Fiserv\Payments\Model\Adapter\CommerceHub;
 
 use Fiserv\Payments\Gateway\Config\CommerceHub\Config;
-use Fiserv\Payments\Gateway\Config\PayPal\Config as PayPalConfig;
 use Fiserv\Payments\Model\Source\CommerceHub\ApiEnvironment;
 use Fiserv\Payments\Model\Adapter\CommerceHub\ChHttpAdapter;
 use Magento\Store\Model\StoreManagerInterface;
@@ -10,8 +9,7 @@ use Fiserv\Payments\Logger\MultiLevelLogger;
 
 class CancelsRequest
 {
-	const CANCELS_ENDPOINT_COMMERCEHUB = 'payments/v1/cancels';
-	const CANCELS_ENDPOINT_PAYPAL = 'checkouts/v1/orders';
+	const CANCELS_ENDPOINT_COMMERCEHUB = 'v1/payments/cancels';
 
 	// Cancels Request Keys
 	const KEY_MERCHANT_DETAILS = 'merchantDetails';
@@ -29,16 +27,6 @@ class CancelsRequest
 	 * @var Config
 	 */
 	private $chConfig;
-
-	/**
-	 * @var PayPalConfig
-	 */
-	private $payPalConfig;
-
-	/**
-	 * @var bool
-	 */
-	private $isOrder = false;
 
 	/**
 	 * @var ChHttpAdapter
@@ -59,24 +47,19 @@ class CancelsRequest
 		Config $config,
 		ChHttpAdapter $httpAdapter,
 		StoreManagerInterface $storeManager,
-		MultiLevelLogger $logger,
-		?PayPalConfig $payPalConfig = null
+		MultiLevelLogger $logger
 	) {
 		$this->chConfig = $config;
 		$this->httpAdapter = $httpAdapter;
 		$this->storeManager = $storeManager;
 		$this->logger = $logger;
-		if ($payPalConfig !== null) {
-			$this->payPalConfig = $payPalConfig;
-			$this->isOrder = true;
-		}
 	}
 
 	public function requestCancel($referenceTransactionId)
 	{
 		$this->logger->logInfo(1, "Initiating Cancel Request");
 		$data = $this->getCancelsPayload($this->getMerchantId(), $this->getTerminalId(), $referenceTransactionId);
-		$endpoint = $this->isOrder ? self::CANCELS_ENDPOINT_PAYPAL : self::CANCELS_ENDPOINT_COMMERCEHUB;
+		$endpoint = self::CANCELS_ENDPOINT_COMMERCEHUB;
 		$response = $this->httpAdapter->sendRequest($data, $endpoint);
 		return $this->parseCancelsResponse($response);
 	}
@@ -113,16 +96,10 @@ class CancelsRequest
 	}
 
 	private function getMerchantId() {
-		if ($this->isOrder) {
-			return $this->payPalConfig->getMerchantId();
-		}
 		return $this->chConfig->getMerchantId();
 	}
 
 	private function getTerminalId() {
-		if ($this->isOrder) {
-			return $this->payPalConfig->getTerminalId();
-		}
 		return $this->chConfig->getTerminalId();
 	}
 }

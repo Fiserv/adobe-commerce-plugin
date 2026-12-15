@@ -31,6 +31,7 @@ define([
 		isEngaged: ko.observable(false),
 		customerId: ko.observable(undefined),
 		sessionId: ko.observable(undefined),
+		chSessionId: ko.observable(undefined),
 		cardId: ko.observable(undefined),
 		maskedCardNumber: ko.observable(undefined),
 		nameOnCard: ko.observable(undefined),

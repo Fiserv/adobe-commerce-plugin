@@ -13,6 +13,9 @@
                 <value id="ch-cert-lib-base" type="host">https://cert.api.fiservapps.com</value>
                 <value id="ch-prod-base" type="host">https://prod.api.fiservapps.com</value>
                 <value id="ch-cert-base" type="host">https://cert.api.fiservapps.com</value>
+                <value id="ch-qa-api" type="host">https://connect-qa.fiservapis.com</value>
+                <value id="ch-qa-sdk" type="host">https://qa.api.fiservapis.com</value>
+                <value id="ch-sdk-cdn-nonprod" type="host">https://cdn-nonprod.fiservapps.com</value>
 				<value id="apple-pay-sdk" type="host">https://applepay.cdn-apple.com</value>
                 <value id="affirm-sdk" type="host">https://cdn1.sandbox.affirm.com</value>
                 <value id="affirm-sdk-2" type="host">https://cdn1-sandbox.affirm.com</value>
@@ -37,6 +40,9 @@
                 <value id="ch-cert-lib-base" type="host">https://cert.api.fiservapps.com</value>
                 <value id="ch-prod-base" type="host">https://prod.api.fiservapps.com</value>
                 <value id="ch-cert-base" type="host">https://cert.api.fiservapps.com</value>
+                <value id="ch-qa-api" type="host">https://connect-qa.fiservapis.com</value>
+                <value id="ch-qa-sdk" type="host">https://qa.api.fiservapis.com</value>
+                <value id="ch-sdk-cdn-nonprod" type="host">https://cdn-nonprod.fiservapps.com</value>
 				<value id="apple-pay-sdk" type="host">https://applepay.cdn-apple.com</value>
                 <value id="affirm-sdk" type="host">https://cdn1.sandbox.affirm.com</value>
                 <value id="affirm-sdk-2" type="host">https://cdn1-sandbox.affirm.com</value>
@@ -64,6 +70,9 @@
                 <value id="ch-cert-lib-base" type="host">https://cert.api.fiservapps.com</value>
                 <value id="ch-prod-base" type="host">https://prod.api.fiservapps.com</value>
                 <value id="ch-cert-base" type="host">https://cert.api.fiservapps.com</value>
+                <value id="ch-qa-api" type="host">https://connect-qa.fiservapis.com</value>
+                <value id="ch-qa-sdk" type="host">https://qa.api.fiservapis.com</value>
+                <value id="ch-sdk-cdn-nonprod" type="host">https://cdn-nonprod.fiservapps.com</value>
 				<value id="apple-pay-sdk" type="host">https://applepay.cdn-apple.com</value>
                 <value id="affirm-sdk" type="host">https://cdn1.sandbox.affirm.com</value>
                 <value id="affirm-sdk-2" type="host">https://cdn1-sandbox.affirm.com</value>
@@ -113,6 +122,9 @@
                 <value id="ch-cert-lib-base" type="host">https://cert.api.fiservapps.com</value>
                 <value id="ch-prod-base" type="host">https://prod.api.fiservapps.com</value>
                 <value id="ch-cert-base" type="host">https://cert.api.fiservapps.com</value>
+                <value id="ch-qa-api" type="host">https://connect-qa.fiservapis.com</value>
+                <value id="ch-qa-sdk" type="host">https://qa.api.fiservapis.com</value>
+                <value id="ch-sdk-cdn-nonprod" type="host">https://cdn-nonprod.fiservapps.com</value>
 				<value id="apple-pay-sdk" type="host">https://applepay.cdn-apple.com</value>
                 <value id="affirm-sdk" type="host">https://cdn1.sandbox.affirm.com</value>
                 <value id="affirm-sdk-2" type="host">https://cdn1-sandbox.affirm.com</value>

@@ -66,16 +66,16 @@ class Encrypted extends \Magento\Config\Model\Config\Backend\Encrypted
 	}
 
 	private function validateMerchantId($value) {
-		if (strlen($value) != 15) {
+		if (!preg_match('/^[A-Za-z0-9]{1,32}$/', $value)) {
 			$this->_dataSaveAllowed = false;
-			throw new \Magento\Framework\Exception\LocalizedException(__("Error. CommerceHub Merchant ID must be 15 digits. Your settings have not been saved."));
+			throw new \Magento\Framework\Exception\LocalizedException(__("Error. CommerceHub Merchant ID invalid. Your settings have not been saved."));
 		}
 	}
 
 	private function validateTerminalId($value) {
 		if (strlen($value) != 8) {
 			$this->_dataSaveAllowed = false;
-			throw new \Magento\Framework\Exception\LocalizedException(__("Error. CommerceHub Terminal ID must be 8 digits. Your settings have not been saved."));
+			throw new \Magento\Framework\Exception\LocalizedException(__("Error. CommerceHub Terminal ID invalid. Your settings have not been saved."));
 		}
 	}
 }

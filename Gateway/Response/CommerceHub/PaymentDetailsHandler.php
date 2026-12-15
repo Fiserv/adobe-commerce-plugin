@@ -71,6 +71,8 @@ class PaymentDetailsHandler implements HandlerInterface
 			$amount = $chResponse["transaction"]["paymentReceipt"]["approvedAmount"]['total'] ?? null;
 		} elseif (isset($chResponse["paymentReceipt"]["approvedAmount"])){
 			$amount = $chResponse["paymentReceipt"]["approvedAmount"]['total'] ?? null;
+		} elseif (isset($chResponse["approvedAmount"])){
+			$amount = $chResponse["approvedAmount"]['total'] ?? null;
 		}
 		if ($amount !== null){
 			$payment->setTransactionAdditionalInfo(
