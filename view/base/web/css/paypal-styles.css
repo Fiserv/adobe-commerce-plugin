@@ -10,3 +10,9 @@
     justify-content: center;
     height: 6vh;
 }
+
+#paypal-paylater-button-container {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+}

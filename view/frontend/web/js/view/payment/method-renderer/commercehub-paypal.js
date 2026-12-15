@@ -29,6 +29,9 @@ define([
         defaults: {
             template: 'Fiserv_Payments/payment/commercehub/paypal-form',
             code: 'fiserv_paypal',
+            payLaterCode: 'fiserv_paypal_paylater',
+            // Which button the shopper approved with: 'paypal' | 'paylater'. Decides the method code the order is placed under.
+            selectedFunding: 'paypal',
             active: false,
             sortOrder: 20,
             paymentPayload: {
@@ -120,68 +123,134 @@ define([
          * @returns {Promise}
          */
         async renderPayPalButtons(buttonsConfig) {
-            try {
-                const containerId ='#paypal-button-container';
-                const container = document.querySelector(containerId);
-                if(container){
-                    while (container.children.length > 0) {
-                        container.removeChild(container.lastChild);
-                    }
-                }
-
-                const config = (window.checkoutConfig && window.checkoutConfig.payment) ? window.checkoutConfig.payment[this.getCode()] : {};
-                const buttons = {
-                    paypal: {
-                        parentElementId: buttonsConfig.data && buttonsConfig.data.buttons && buttonsConfig.data.buttons.paypal.parentElementId || 'paypal-button-container',
-                        color: buttonsConfig.data && buttonsConfig.data.buttons && buttonsConfig.data.buttons.paypal.color || 'gold',
-                        shape: buttonsConfig.data && buttonsConfig.data.buttons && buttonsConfig.data.buttons.paypal.shape || 'rect',
-                        label: buttonsConfig.data && buttonsConfig.data.buttons && buttonsConfig.data.buttons.paypal.label || 'paypal'
-                    }
-                };
-
-                if (!this.paypalComponent || typeof this.paypalComponent.buttons !== 'function') {
-                    return;
-                }
-
-                return await this.paypalComponent.buttons({
-                    data: {
-                        enableVaulting: buttonsConfig.data && buttonsConfig.data.vaulting !== undefined ? buttonsConfig.data.vaulting : false,
-                        customerConfirmation: buttonsConfig.data && typeof buttonsConfig.data.customerConfirmation === 'string' ? buttonsConfig.data.customerConfirmation : 'REVIEW_AND_PAY',
-                        buttons: buttons
-                    },
-                    hooks: {
-                        onApprove: async (data, actions) => {
-                            console.log('on Approve called', data);
-                            var email = '';
-                            try {
-                                if (window.checkoutConfig && window.checkoutConfig.isCustomerLoggedIn && window.checkoutConfig.customerData && window.checkoutConfig.customerData.email) {
-                                    email = window.checkoutConfig.customerData.email;
-                                } else if (quote && quote.guestEmail) {
-                                    email = quote.guestEmail;
-                                }
-                                if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                                    email = '';
-                                }
-                            } catch (error) {
-                                email = '';
-                            }
-                            this.additionalData.paypal_order_id = data.orderId;
-                            this.additionalData.email = email;
-                            // Use inherited placeOrder method to trigger Magento's default flow
-                            this.placeOrder('parent');
-                        },
-                        onCancel: () => {
-                            console.log('on cancel called');
-                        },
-                        onError: error => {
-                            console.error('Error during PayPal checkout');
-                        }
-                    }
-                });
-
-            } catch (error) {
-                console.error('[PayPal] Error rendering PayPal buttons:', error);
+            for (const containerId of ['paypal-button-container', 'paypal-paylater-button-container']) {
+                this.clearButtonContainer(containerId);
             }
+
+            if (!this.paypalComponent || typeof this.paypalComponent.buttons !== 'function') {
+                return;
+            }
+
+            const buttonsConfigData = (buttonsConfig && buttonsConfig.data) || {};
+            const customerConfirmation = typeof buttonsConfigData.customerConfirmation === 'string' ? buttonsConfigData.customerConfirmation : 'REVIEW_AND_PAY';
+
+            // Regular PayPal and Pay Later are enabled and render independently
+            let paypalRendered = false;
+            if (this.isPayPalActive()) {
+                paypalRendered = await this.renderButton('paypal', 'paypal-button-container', () => {
+                    const paypalButton = (buttonsConfigData.buttons && buttonsConfigData.buttons.paypal) || {};
+                    return {
+                        enableVaulting: buttonsConfigData.vaulting !== undefined ? buttonsConfigData.vaulting : false,
+                        customerConfirmation: customerConfirmation,
+                        buttons: {
+                            paypal: {
+                                parentElementId: paypalButton.parentElementId || 'paypal-button-container',
+                                color: paypalButton.color || 'gold',
+                                shape: paypalButton.shape || 'rect',
+                                label: paypalButton.label || 'paypal'
+                            }
+                        }
+                    };
+                });
+            }
+
+            // Pay Later is its own buttons() call so approval can be told apart from regular PayPal
+            let payLaterRendered = false;
+            if (this.isPayLaterActive()) {
+                payLaterRendered = await this.renderButton('paylater', 'paypal-paylater-button-container', () => {
+                    const config = (window.checkoutConfig && window.checkoutConfig.payment) ? window.checkoutConfig.payment[this.getCode()] : {};
+                    const payLaterButtonConfig = (config && config.payLaterButtonConfig) || {};
+                    return {
+                        enableVaulting: false,
+                        customerConfirmation: customerConfirmation,
+                        buttons: {
+                            paylater: {
+                                parentElementId: payLaterButtonConfig.parentElementId || 'paypal-paylater-button-container',
+                                color: payLaterButtonConfig.color || 'gold',
+                                shape: payLaterButtonConfig.shape || 'rect'
+                            }
+                        }
+                    };
+                });
+            }
+
+            if (!paypalRendered && !payLaterRendered) {
+                this.showError($t('PayPal is currently unavailable. Please choose another payment method.'));
+            }
+        },
+
+        renderButton: async function (funding, containerId, buildData) {
+            try {
+                await this.paypalComponent.buttons({
+                    data: buildData(),
+                    hooks: this.getButtonHooks(funding)
+                });
+                return true;
+            } catch (error) {
+                console.error(`[PayPal] Error rendering ${funding} button:`, error);
+                this.clearButtonContainer(containerId);
+                return false;
+            }
+        },
+
+        clearButtonContainer: function (containerId) {
+            const container = document.querySelector('#' + containerId);
+            if (container) {
+                while (container.children.length > 0) {
+                    container.removeChild(container.lastChild);
+                }
+            }
+        },
+
+        /**
+         * Hooks for one button; records which button was approved so the order is placed under the matching method.
+         * @param {String} funding - 'paypal' or 'paylater'
+         * @returns {Object}
+         */
+        getButtonHooks: function (funding) {
+            return {
+                onApprove: async (data, actions) => {
+                    console.log('on Approve called', data);
+                    var email = '';
+                    try {
+                        if (window.checkoutConfig && window.checkoutConfig.isCustomerLoggedIn && window.checkoutConfig.customerData && window.checkoutConfig.customerData.email) {
+                            email = window.checkoutConfig.customerData.email;
+                        } else if (quote && quote.guestEmail) {
+                            email = quote.guestEmail;
+                        }
+                        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                            email = '';
+                        }
+                    } catch (error) {
+                        email = '';
+                    }
+                    this.selectedFunding = funding;
+                    this.additionalData.paypal_order_id = data.orderId;
+                    this.additionalData.email = email;
+                    // Use inherited placeOrder method to trigger Magento's default flow
+                    this.placeOrder('parent');
+                },
+                onCancel: () => {
+                    console.log('on cancel called');
+                },
+                onError: error => {
+                    console.error('Error during PayPal checkout');
+                }
+            };
+        },
+
+        isPayPalActive: function () {
+            var config = window.checkoutConfig && window.checkoutConfig.payment ?
+                window.checkoutConfig.payment[this.getCode()] :
+                undefined;
+            return !!(config && config.isActive);
+        },
+
+        isPayLaterActive: function () {
+            var config = window.checkoutConfig && window.checkoutConfig.payment ?
+                window.checkoutConfig.payment[this.payLaterCode] :
+                undefined;
+            return !!(config && config.isActive);
         },
 
         observeTotals: function ()
@@ -202,7 +271,7 @@ define([
 
         getData: function () {
             var data = {
-                method: this.getCode(),
+                method: this.selectedFunding === 'paylater' && this.isPayLaterActive() ? this.payLaterCode : this.getCode(),
                 additional_data: this.additionalData || {}
             };
             if (this.paymentPayload && this.paymentPayload.sessionId) {
@@ -291,6 +360,7 @@ define([
                 } else {
                     // Clear PayPal button container if another payment method is selected
                     $('#paypal-button-container').empty();
+                    $('#paypal-paylater-button-container').empty();
                 }
             });
         },
