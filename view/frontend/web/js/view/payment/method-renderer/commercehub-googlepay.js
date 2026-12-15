@@ -115,34 +115,47 @@ define([
             }
         },
 
-        mountGooglePayComponent: async function (config) {
+        /**
+         * SDK v5 removed components.googlePay; Google Pay is web-component only (<fiserv-google-pay-button>).
+         * The context already created by chAdapter.initSdk() is handed to the element.
+         */
+        mountGooglePayComponent: function (config) {
             const buttonColor = config.googlepayButtonStyle ?? 'black';
             const buttonType  = config.googlepayButtonType  ?? 'buy';
-            const googlepayComponent = await window.fiserv.components.googlePay({
-                data: {
-                    button: {
-                        parentElementId: 'googlepay-button-container',
-                        color: buttonColor,
-                        type:  buttonType,
-                        buttonSizeMode: 'fill'
-                    }
-                },
-                hooks: {
-                    onApprove: (data) => {
-                        this.onGooglePaySuccess(null, data);
-                    },
-                    onCancel: function () {
-                    },
-                    onError: () => {
-                        this.showError($t('Error during Google Pay checkout'));
-                    }
-                }
-            });
+            const container = document.querySelector('#googlepay-button-container');
 
-            if (googlepayComponent) {
-                this.googlepayComponent = googlepayComponent;
-                this.googlepayInitialized = true;
+            if (!globalThis.customElements || !globalThis.customElements.get('fiserv-google-pay-button')) {
+                throw new Error($t('Google Pay is not supported by the loaded payment SDK.'));
             }
+
+            if (!container) {
+                throw new Error($t('Google Pay button container was not found.'));
+            }
+
+            const context = globalThis.fiserv && typeof globalThis.fiserv.context === 'function' ?
+                globalThis.fiserv.context() :
+                undefined;
+
+            if (!context) {
+                throw new Error($t('Google Pay checkout context is unavailable.'));
+            }
+
+            const buttonElement = document.createElement('fiserv-google-pay-button');
+
+            buttonElement.setAttribute('color', buttonColor);
+            buttonElement.setAttribute('type', buttonType);
+            // The success event carries no detail; the session already holds the wallet data.
+            buttonElement.addEventListener('fiserv-google-pay-success', () => {
+                this.onGooglePaySuccess(null, { paymentMethod: 'GOOGLE_PAY' });
+            });
+            buttonElement.addEventListener('fiserv-google-pay-error', () => {
+                this.showError($t('Error during Google Pay checkout'));
+            });
+            buttonElement.provideContext(context);
+            container.replaceChildren(buttonElement);
+
+            this.googlepayComponent = buttonElement;
+            this.googlepayInitialized = true;
         },
 
         getPaymentConfig: function () {
