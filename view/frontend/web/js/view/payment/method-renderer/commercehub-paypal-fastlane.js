@@ -99,7 +99,8 @@ define([
 				'additional_data': {
 					'fastlane_customer': fastlaneHelper.customerId(),
 					'fastlane_card_id': fastlaneHelper.cardId(),
-					'fastlane_session_id': fastlaneHelper.sessionId()
+					'fastlane_session_id': fastlaneHelper.sessionId(),
+					'payment_session': fastlaneHelper.chSessionId()
 				}
 			};
 

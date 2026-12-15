@@ -2,7 +2,6 @@
 namespace Fiserv\Payments\Model\Adapter\CommerceHub;
 
 use Fiserv\Payments\Gateway\Config\CommerceHub\Config;
-use Fiserv\Payments\Gateway\Config\PayPal\Config as PayPalConfig;
 use Fiserv\Payments\Model\Source\CommerceHub\ApiEnvironment;
 use Fiserv\Payments\Model\Adapter\CommerceHub\ChHttpResponse;
 use Fiserv\Payments\Lib\Version;
@@ -14,9 +13,7 @@ class ChHttpAdapter
 	const CONTENT_TYPE = 'application/json';
 	const USER_AGENT_PREFIX = 'Fiserv-CommerceHub Adobe Commerce Plugin - v';
 	const INQUIRY_ENDPOINT_COMMERCEHUB = 'payments/v1/transaction-inquiry';
-	const INQUIRY_ENDPOINT_PAYPAL = 'checkouts/v1/inquiry';
 	const CANCELS_ENDPOINT_COMMERCEHUB = 'payments/v1/cancels';
-	const CANCELS_ENDPOINT_PAYPAL = 'checkouts/v1/orders';
 	const MERCHANT_DETAILS_KEY = "merchantDetails";
 	const REFERENCE_TRANSACTION_DETAILS_KEY = "referenceTransactionDetails";
 	const REFENCE_MERCHANT_TRANSACTION_KEY = "referenceMerchantTransactionId";
@@ -30,16 +27,6 @@ class ChHttpAdapter
 	 * @var Config
 	 */
 	private $chConfig;
-
-	/**
-	 * @var PayPalConfig
-	 */
-	private $paypalConfig;
-
-	/**
-	 * @var bool
-	 */
-	private $isOrder = false;
 
 	/**
 	 * @var string
@@ -56,19 +43,13 @@ class ChHttpAdapter
 	 *
 	 * @param Config $config
 	 * @param MultiLevelLogger $logger
-	 * @param PayPalConfig $paypalConfig
 	 */
 	public function __construct(
 		Config $config,
-		MultiLevelLogger $logger,
-		?PayPalConfig $paypalConfig = null
+		MultiLevelLogger $logger
 	) {
 		$this->chConfig = $config;
 		$this->logger = $logger;
-		if ($paypalConfig !== null) {
-			$this->paypalConfig = $paypalConfig;
-			$this->isOrder = true;
-		}
 	}
 
 	/**
@@ -136,7 +117,7 @@ class ChHttpAdapter
 			]
 		);
 		
-		$inquiryEndpoint = $this->isOrder ? self::INQUIRY_ENDPOINT_PAYPAL : self::INQUIRY_ENDPOINT_COMMERCEHUB;
+		$inquiryEndpoint = self::INQUIRY_ENDPOINT_COMMERCEHUB;
 		$inquiryUrl = $this->getServiceUrl() . '/' . $inquiryEndpoint;
 		$inquiryCurl = $this->generateNakedBaseCurl($inquiryUrl, $payload, 2);
 		$inquiryResponseFull = curl_exec($inquiryCurl);
@@ -162,8 +143,8 @@ class ChHttpAdapter
 		$this->logger->logCritical(1, "Transaction inquiry failure. Continuing recovery process...");
 
 		// Step 3: Critical Recovery (Deal with transaction specific response flows if issue with inquiry occurred)
-		$chargesEndpoint = $this->isOrder ? "checkouts/v1/orders" : "payments/v1/charges";
-		$cancelsEndpoint = $this->isOrder ? self::CANCELS_ENDPOINT_PAYPAL : self::CANCELS_ENDPOINT_COMMERCEHUB;
+		$chargesEndpoint = "payments/v1/charges";
+		$cancelsEndpoint = self::CANCELS_ENDPOINT_COMMERCEHUB;
 		$authorizationsEndpoint = "v1/payments/authorizations";
 		if(($endpoint === $chargesEndpoint || $endpoint === $authorizationsEndpoint) && ($data["transactionDetails"]["captureFlag"] ?? false) === false)
 		{

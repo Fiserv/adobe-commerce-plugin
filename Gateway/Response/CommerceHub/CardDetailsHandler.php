@@ -53,6 +53,11 @@ class CardDetailsHandler implements HandlerInterface
 		$payment = $paymentDO->getPayment();
 		ContextHelper::assertOrderPayment($payment);
 
+		// Wallet sources (e.g. PayPal, Venmo) return no card details
+		if (!isset($chResponse["source"]["card"])) {
+			return;
+		}
+
 		$cardDetails = $chResponse["source"]["card"];
 		
 		$payment->setCcLast4($cardDetails["last4"]);

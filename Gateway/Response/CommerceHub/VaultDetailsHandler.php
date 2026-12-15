@@ -86,7 +86,7 @@ class VaultDetailsHandler implements HandlerInterface
 		
 		$visible = $payment->getStoreVault() === TransactionDetailsDataBuilder::KEY_CREATE_TOKEN;
 				
-		if($storeToken && $this->wasTokenRequestSuccessful($chResponse)) {
+		if($storeToken && isset($chResponse["source"]["card"]) && $this->wasTokenRequestSuccessful($chResponse)) {
 			$existingToken = $this->vaultPaymentTokenUtils->doesTokenExist(
 				$chResponse["paymentTokens"][0]["tokenData"], 
 				$payment->getMethodInstance()->getCode(),  

@@ -277,12 +277,12 @@ define([
 		},
 
 		getAchLegalText: async function (billingAddress) {
-			if (this.sdcv2Form === undefined || typeof this.sdcv2Form.getAchLegalText !== 'function') {
+			if (this.sdcv2Form === undefined || typeof this.sdcv2Form.getLegalText !== 'function') {
 				throw new Error($t('ACH payment form is not initialized.'));
 			}
 
 			const submitConfig = billingAddress ? { billingAddress } : undefined;
-			const legalTextResponse = await this.sdcv2Form.getAchLegalText(submitConfig);
+			const legalTextResponse = await this.sdcv2Form.getLegalText(submitConfig);
 
 			if (!legalTextResponse.plainText) {
 				throw new Error($t('ACH legal text not found'));

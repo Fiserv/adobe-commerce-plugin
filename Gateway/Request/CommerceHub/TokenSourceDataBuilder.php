@@ -28,6 +28,7 @@ class TokenSourceDataBuilder implements BuilderInterface
 	use Formatter;
 
 	const TOKEN_SOURCE_KEY = "tokenSource";
+	const SESSION_ID_KEY = "sessionId";
 	const PAYMENT_TOKEN_SOURCE_TYPE = "PaymentToken";
 
 	/**
@@ -106,6 +107,9 @@ class TokenSourceDataBuilder implements BuilderInterface
 		$source->setTokenSource($tokenSource);
 		$source->setDeclineDuplicates(false);
 
+		// v1/sessions/completions takes the CVV session as top-level session.sessionId,
+		// not source.sessionId, so it is returned separately for the composite to place.
+		$sessionId = null;
 		if ($this->chConfig->isVaultCvvEnabled() && !$this->isAdminArea())
 		{
 			$sessionId = $payment->getAdditionalInformation(DataAssignObserver::SESSION_ID_KEY);
@@ -113,7 +117,6 @@ class TokenSourceDataBuilder implements BuilderInterface
 			{
 				throw new \Exception("CVV is required but no SessionId was found.");
 			}
-			$source->setSessionId($sessionId);
 		}
 
 		$card = new Card();
@@ -127,7 +130,12 @@ class TokenSourceDataBuilder implements BuilderInterface
 
 		$this->logger->logDebug(3, "Token Source Data Builder:\n" . $source->__toString(), "Order ID: $orderIncrementId");
 
-		return [ self::TOKEN_SOURCE_KEY => $source ];
+		$result = [ self::TOKEN_SOURCE_KEY => $source ];
+		if (!empty($sessionId)) {
+			$result[self::SESSION_ID_KEY] = $sessionId;
+		}
+
+		return $result;
 	}
 
 	private function isAdminArea(): bool
