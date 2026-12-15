@@ -19,6 +19,7 @@ use Fiserv\Payments\Gateway\Config\CommerceHub\Config;
 class SessionTokenAuthComposite extends ChCompositeBase
 {
 	const ENDPOINT = "v1/sessions/completions";
+	const PAYMENTS_ENDPOINT = "v1/payments/authorizations";
 
 	private $logger;
 	private $chConfig;
@@ -52,9 +53,12 @@ class SessionTokenAuthComposite extends ChCompositeBase
 			'customer' => $result[CustomerDataBuilder::CUSTOMER_KEY],
 		];
 
-		// CVV-enabled vault checkouts carry the SDK session at the top level
+		// CVV-enabled vault checkouts carry the SDK session at the top level and complete on the
+		// Sessions API; without a session the token goes straight to the Payments API
+		$endpoint = self::PAYMENTS_ENDPOINT;
 		if (isset($result[TokenSourceDataBuilder::SESSION_ID_KEY])) {
 			$payload = ['session' => ['sessionId' => $result[TokenSourceDataBuilder::SESSION_ID_KEY]]] + $payload;
+			$endpoint = self::ENDPOINT;
 		}
 
 		if (isset($result[StoredCredentialsDataBuilder::STORED_CREDENTIALS_KEY])) {
@@ -74,7 +78,7 @@ class SessionTokenAuthComposite extends ChCompositeBase
 
 		return [
 			self::REQUEST_KEY => $payload,
-			self::ENDPOINT_KEY => self::ENDPOINT,
+			self::ENDPOINT_KEY => $endpoint,
 			self::ORDER_INCREMENT_ID_KEY => $orderIncrementId,
 		];
 	}
