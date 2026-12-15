@@ -52,6 +52,11 @@ class SessionTokenAuthComposite extends ChCompositeBase
 			'customer' => $result[CustomerDataBuilder::CUSTOMER_KEY],
 		];
 
+		// CVV-enabled vault checkouts carry the SDK session at the top level
+		if (isset($result[TokenSourceDataBuilder::SESSION_ID_KEY])) {
+			$payload = ['session' => ['sessionId' => $result[TokenSourceDataBuilder::SESSION_ID_KEY]]] + $payload;
+		}
+
 		if (isset($result[StoredCredentialsDataBuilder::STORED_CREDENTIALS_KEY])) {
 			$payload['storedCredentials'] = $result[StoredCredentialsDataBuilder::STORED_CREDENTIALS_KEY];
 		}
