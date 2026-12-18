@@ -34,6 +34,9 @@ class CredentialsRequest
 	const KEY_BILLING_ADDRESS = "billingAddress";
 	const KEY_SHIPPING_ADDRESS = "shippingAddress";
 	const KEY_3DS = "threeDSecure";
+	const KEY_PAYMENT_TOKEN = "paymentToken";
+	const KEY_SOURCE = "source";
+	const PAYMENT_TOKEN_SOURCE_TYPE = "PaymentToken";
 	const KEY_CHECKOUT_INTERACTIONS = 'checkoutInteractions';
 	const KEY_TRANSACTION_DETAILS = "transactionDetails";
 	const KEY_AUTHENTICATION_3DS = "authentication3DS";
@@ -215,6 +218,13 @@ class CredentialsRequest
             if (!empty($customer)) {
                 $payload[self::KEY_CUSTOMER] = $customer;
             }
+            // stored card for 3DS on a vault checkout: the session must carry the token that is charged
+            if (!empty($sessionData[self::KEY_PAYMENT_TOKEN])) {
+                $payload[self::KEY_SOURCE] = $this->buildPaymentTokenSource(
+                    (string) $sessionData[self::KEY_PAYMENT_TOKEN],
+                    (string) ($sessionData[self::KEY_CUSTOMER][self::KEY_CUSTOMER_ID_COMMERCEHUB] ?? '')
+                );
+            }
             $merchantCountry = $this->getMerchantCountry();
             if ($merchantCountry) {
                 $payload[self::KEY_DYNAMIC_DESCRIPTORS]['address'] = [self::KEY_COUNTRY => $merchantCountry];
@@ -235,6 +245,31 @@ class CredentialsRequest
 		return array_filter($customer, function ($value) {
 			return is_string($value) && trim($value) !== '';
 		});
+	}
+	/**
+	 * Build a PaymentToken source from the customer's own vault record; the browser only names the token,
+	 * so a token that does not belong to the logged-in customer (set server-side by CreateSession) is rejected.
+	 */
+	private function buildPaymentTokenSource(string $tokenData, string $customerId): array {
+		$token = $this->vaultUtils->getByGatewayToken($tokenData, self::CODE_PAYMENT_METHOD_COMMERCEHUB, $customerId);
+		if (empty($token)) {
+			throw new \Exception("Unable to locate payment token for Commercehub payment session with source.");
+		}
+		$details = json_decode($token[0]["details"], true);
+		if (!is_array($details) || !isset($details["expirationDate"]) || strpos($details["expirationDate"], '/') === false) {
+			throw new \Exception("Unable to locate payment token expiration date for Commercehub payment session with source.");
+		}
+		list($month, $year) = explode('/', $details["expirationDate"]);
+		// CommerceHub requires a 4-digit year; older tokens may be stored with 2 digits
+		if (strlen($year) === 2 && ctype_digit($year)) {
+			$year = '20' . $year;
+		}
+		return [
+			"sourceType" => self::PAYMENT_TOKEN_SOURCE_TYPE,
+			"tokenData" => $tokenData,
+			"tokenSource" => $details["tokenSource"] ?? "TRANSARMOR",
+			"card" => ["expirationMonth" => $month, "expirationYear" => $year],
+		];
 	}
 	/**
 	 * Merchant's country (Store Information > Country), falling back to General > Default Country.

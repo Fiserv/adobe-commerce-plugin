@@ -6,7 +6,7 @@ define([
 	'Magento_Ui/js/model/messageList',
 	'Magento_Checkout/js/model/full-screen-loader',
 	'Fiserv_Payments/js/ch-adapter',
-	'Fiserv_Payments/js/action/create-commercehub-session',
+	'Fiserv_Payments/js/action/create-commercehub-enriched-session',
 	'Fiserv_Payments/js/action/verify-account',
 	'mage/translate'
 ], function(
@@ -157,7 +157,17 @@ define([
 			this.beginIframeFlow();
 			chAdapter.destroyIframe();
 
-			await this.initChSdk();
+			try {
+				// with 3DS the CVV session must also carry the stored card, so fetch the token before creating it
+				const paymentToken = this.is3DSecureEnabled() ? await this.getPaymentMethodToken() : undefined;
+				await this.initChSdk(paymentToken);
+			} catch (error) {
+				// release the guard so selecting the card again retries
+				delete window.fiservVaultIframeGuards[guardKey];
+				this.securityIframeInitialized = false;
+				this.iframeLoadFailure(error.message);
+				return;
+			}
 
 			chAdapter.instantiateIframe(
 				() => { this.iframeLoadSuccess(); },
@@ -326,20 +336,27 @@ define([
 				return;
 			}
 
-			if (this.shouldRequireVaultCvv()) {
-				try {
-					await this.submitSecurityCode();
-				} catch (error) {
-					return;
-				}
-			}
-
+			// 3DS runs before the CVV submit, as with the card form
 			if (this.is3DSecureEnabled()) {
+				// clear the result of an earlier attempt so a stale id is never sent
+				delete this.additionalData["3DSecureId"];
 				try {
+					// without CVV no session exists yet; with CVV loadSecurityIframe() already created one with the token
+					if (!this.shouldRequireVaultCvv()) {
+						await this.initChSdk(this.paymentToken);
+					}
 					await this.run3DSecure();
 				} catch (error) {
 					this.threeDSecureFail(error);
 					fullScreenLoader.stopLoader();
+					return;
+				}
+			}
+
+			if (this.shouldRequireVaultCvv()) {
+				try {
+					await this.submitSecurityCode();
+				} catch (error) {
 					return;
 				}
 			}
@@ -405,17 +422,28 @@ define([
 			return window.checkoutConfig.payment[this.getCode()]["threeDSecure"] === '1'
 		},
 
-		/** Create a CommerceHub session via /sessions/create for CVV capture. */
-		initChSdk: async function () {
-			const credsResponse = await chSession({
+		/**
+		 * Create a CommerceHub session via /sessions/create for CVV capture and/or 3DS.
+		 * @param {String} [paymentToken] stored card to set as the session source; required for 3DS
+		 */
+		initChSdk: async function (paymentToken) {
+			const sessionParams = {
 				threeDSecure: this.is3DSecureEnabled(),
 				paymentCode: this.getCode()
-			});
+			};
+			if (paymentToken) {
+				sessionParams.paymentToken = paymentToken;
+			}
+			const credsResponse = await chSession(sessionParams);
 
+			// SDK 5.0.x components.threeDSecure() only resolves the global context; chAdapter is shared
+			// across renderers, so clear any scoped id another form left so the CVV field uses this session too
+			chAdapter.setContextId(undefined);
 			await chAdapter.initSdk(window.checkoutConfig.payment[this.getCode()], credsResponse['ch_credentials']);
 		},
 
 		run3DSecure: async function() {
+			// no card fields to initialize from: device init uses the stored card set as the session source
 			const {transactionState, authenticationTransactionId} = await window.fiserv.components.threeDSecure();
 			if (transactionState.toUpperCase() === "DECLINED") {
 				throw new Error($t('3D-Secure authentication failure.'));
