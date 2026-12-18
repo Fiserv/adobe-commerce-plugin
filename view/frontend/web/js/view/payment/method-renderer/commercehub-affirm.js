@@ -232,36 +232,12 @@ define([
 					throw new Error($t('No credentials returned from backend'));
 				}
 
-				const affirmIntent = creds.session_intent || 'AUTHORIZE';
-
 				this.paymentPayload.sessionId = creds.ch_credentials.sessionId;
 				await chAdapter.initSdk(config, creds.ch_credentials);
 
 				const buttonStyle = config.affirmButtonColor || config.affirmButtonStyle || 'default';
 
-				const affirmPayload = {
-					data: {
-						intent: affirmIntent,
-						button: {
-							parentElementId: 'affirm-button-container',
-							color: buttonStyle,
-						},
-					},
-					hooks: {
-						onApprove: (data) => {
-							this.additionalData.paypal_order_id = data.id || data.orderId;
-							this.additionalData.email = this.getCustomerEmail();
-							this.placeOrder('parent');
-						},
-						onError: (error) => {
-							globalMessageList.addErrorMessage({
-								message: $t('Error during Affirm checkout')
-							});
-						},
-					},
-				};
-
-				await globalThis.fiserv.components.affirm(affirmPayload);
+				this.mountAffirmButton(buttonStyle);
 
 				const totals = quote.totals && quote.totals();
 				const grandTotal = totals ? totals.grand_total : undefined;
@@ -276,6 +252,50 @@ define([
 				affirmInitState.isInitializing = false;
 				fullScreenLoader.stopLoader();
 			}
+		},
+
+		/**
+		 * SDK v5 removed components.affirm; Affirm is web-component only (<fiserv-affirm-button>).
+		 * The context already created by chAdapter.initSdk() is handed to the element; the
+		 * checkout intent comes from the session.
+		 */
+		mountAffirmButton(buttonStyle) {
+			const container = document.querySelector('#affirm-button-container');
+
+			if (!globalThis.customElements || !globalThis.customElements.get('fiserv-affirm-button')) {
+				throw new Error($t('Affirm is not supported by the loaded payment SDK.'));
+			}
+
+			if (!container) {
+				throw new Error($t('Affirm button container was not found.'));
+			}
+
+			const context = globalThis.fiserv && typeof globalThis.fiserv.context === 'function' ?
+				globalThis.fiserv.context() :
+				undefined;
+
+			if (!context) {
+				throw new Error($t('Affirm checkout context is unavailable.'));
+			}
+
+			const buttonElement = document.createElement('fiserv-affirm-button');
+
+			buttonElement.setAttribute('color', buttonStyle);
+			// The success detail is Affirm's own result ({checkout_token, created}).
+			buttonElement.addEventListener('fiserv-affirm-success', (event) => {
+				const data = event.detail || {};
+
+				this.additionalData.paypal_order_id = data.checkout_token;
+				this.additionalData.email = this.getCustomerEmail();
+				this.placeOrder('parent');
+			});
+			buttonElement.addEventListener('fiserv-affirm-error', () => {
+				globalMessageList.addErrorMessage({
+					message: $t('Error during Affirm checkout')
+				});
+			});
+			buttonElement.provideContext(context);
+			container.replaceChildren(buttonElement);
 		},
 
 		getCustomerEmail() {

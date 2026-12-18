@@ -196,15 +196,19 @@ define([
 		fullScreenLoader.startLoader();
 		container.replaceChildren();
 		try {
-			await this.loadAfterpaySdk();
-			const response = await this.withTimeout(chSession({
+			const chAdapter = await this.loadAfterpaySdk();
+			const session = this.readSession(await this.withTimeout(chSession({
 				merchantName: config.storeName,
 				paymentCode: this.getCode(),
 				amount: { currency: this.getCurrency(), total: Number(quote.totals().grand_total) },
-			}), 30_000);
+			}), 30_000));
 
 			if (isCurrent()) {
-				this.mountAfterpayComponent(container, config, response?.ch_credentials, snapshot);
+				await this.withTimeout(chAdapter.initSdk(config, session), 30_000);
+			}
+
+			if (isCurrent()) {
+				this.mountAfterpayComponent(container, config, session.sessionId, snapshot);
 			}
 		} catch {
 			if (isCurrent()) {
@@ -219,38 +223,58 @@ define([
 		}
 	},
 
+	/**
+	 * Loads the SDK on demand and resolves with ch-adapter, which depends on it.
+	 * @returns {Promise<object>}
+	 */
 	loadAfterpaySdk: async function () {
-		await this.withTimeout(new Promise((resolve, reject) => {
-			localRequire(['SDCv2Library'], resolve, reject);
+		const chAdapter = await this.withTimeout(new Promise((resolve, reject) => {
+			localRequire(['Fiserv_Payments/js/ch-adapter'], resolve, reject);
 		}), 15_000);
 
 		if (!globalThis.customElements) {
 			throw new Error('Incompatible SDK.');
 		}
-		await this.withTimeout(Promise.all([
-			globalThis.customElements.whenDefined('fiserv-context'),
-			globalThis.customElements.whenDefined('fiserv-afterpay-button'),
-		]), 15_000);
+		await this.withTimeout(globalThis.customElements.whenDefined('fiserv-afterpay-button'), 15_000);
+
+		return chAdapter;
 	},
 
-	mountAfterpayComponent: function (container, config, session, snapshot) {
+	readSession: function (response) {
+		const session = response?.ch_credentials;
+
 		// SDK event detail is never a source of credentials.
 		if (typeof session?.sessionId !== 'string' || !session.sessionId.trim() ||
             typeof session.sdkData !== 'string' || !session.sdkData.trim()) {
 			throw new Error('Missing payment session or SDK token.');
 		}
-		this.paymentPayload.sessionId = session.sessionId;
-		this.sessionSnapshot = snapshot;
 
-		const context = document.createElement('fiserv-context');
+		return session;
+	},
+
+	/**
+	 * Same pattern as the other wallets: chAdapter.initSdk() has already loaded the session into the
+	 * global SDK context, which is handed to <fiserv-afterpay-button>; no <fiserv-context> wrapper.
+	 */
+	mountAfterpayComponent: function (container, config, sessionId, snapshot) {
+		if (!globalThis.customElements || !globalThis.customElements.get('fiserv-afterpay-button')) {
+			throw new Error('Afterpay is not supported by the loaded payment SDK.');
+		}
+
+		if (!container) {
+			throw new Error('Afterpay button container was not found.');
+		}
+
+		const context = globalThis.fiserv && typeof globalThis.fiserv.context === 'function' ?
+			globalThis.fiserv.context() :
+			undefined;
+
+		if (!context) {
+			throw new Error('Afterpay checkout context is unavailable.');
+		}
+
 		const button = document.createElement('fiserv-afterpay-button');
-		let contextReady = false;
-		let buttonReady = false;
-		const ready = () => {
-			this.afterpayInitialized = contextReady && buttonReady;
-		};
 
-		context.setAttribute('sdk-data', session.sdkData);
 		button.setAttribute('theme', config.theme);
 		button.setAttribute('shape', config.shape);
 		button.setAttribute('size', config.size);
@@ -260,15 +284,9 @@ define([
 			button.setAttribute('customer-email', this.shopperEmail());
 		}
 
-		// Listeners live on the elements, so removing the elements in invalidateSession cleans them up.
-		context.addEventListener('fiserv-context-init-ready', () => {
-			contextReady = true;
-			ready();
-		});
-		context.addEventListener('fiserv-context-init-error', () => this.handleAfterpayError());
+		// Listeners live on the element, so removing it in invalidateSession cleans them up.
 		button.addEventListener('fiserv-afterpay-ready', () => {
-			buttonReady = true;
-			ready();
+			this.afterpayInitialized = true;
 		});
 		button.addEventListener('fiserv-afterpay-error', () => this.handleAfterpayError());
 		button.addEventListener('fiserv-afterpay-success', () => this.onAfterpaySuccess());
@@ -278,7 +296,8 @@ define([
 			this.scheduleLoad(0);
 		});
 		// Valid clicks must reach the native SDK button; do not blanket-preventDefault.
-		context.addEventListener('click', (event) => {
+		// The capture listener on the host runs before the SDK button inside its shadow root.
+		button.addEventListener('click', (event) => {
 			if (!this.afterpayInitialized || !this.validate() ||
                 !this.isPlaceOrderActionAllowed() || !additionalValidators.validate()) {
 				event.preventDefault();
@@ -286,12 +305,13 @@ define([
 			}
 		}, true);
 		// Prevent legacy template bindings from cancelling the native button action.
-		context.addEventListener('click', (event) => event.stopPropagation());
+		button.addEventListener('click', (event) => event.stopPropagation());
 
-		this.contextElement = context;
+		this.paymentPayload.sessionId = sessionId;
+		this.sessionSnapshot = snapshot;
+		button.provideContext(context);
+		container.replaceChildren(button);
 		this.afterpayComponent = button;
-		context.append(button);
-		container.replaceChildren(context);
 	},
 
 	validate: function () {
@@ -355,8 +375,7 @@ define([
 
 	invalidateSession: function () {
 		clearTimeout(this.reloadTimer);
-		this.contextElement?.remove();
-		this.contextElement = undefined;
+		this.afterpayComponent?.remove();
 		this.afterpayComponent = undefined;
 		this.afterpayInitialized = false;
 		this.approvalPending = false;
