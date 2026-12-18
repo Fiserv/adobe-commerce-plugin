@@ -25,7 +25,7 @@ define(
 
 		function getBillingAddress()
 		{
-			// billing address can be null and is not strictly required for all sessions
+			// billing address can be null and is not strictly required for all sessions (only for 3ds)
 			if (quote.billingAddress() === null)
 			{
 				return;

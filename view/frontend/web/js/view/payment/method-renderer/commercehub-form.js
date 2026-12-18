@@ -148,18 +148,14 @@ define(
 
         initCheckoutSdk: async function(credentials)
         {
-            // billingAddress and customer come from chSession's own payload, in the shape sessions/create expects;
-            // 3-D Secure relies on them being set on the session
+            // 3-D Secure relies on billingAddress and customer being set on the session
             const credsResponse = await chSession({
                 threeDSecure: this.is3DSecureEnabled(),
                 paymentCode: this.code
             });
 
             this.paymentSessionData = credsResponse['ch_credentials'];
-            // SDK 5.0.x components.threeDSecure() only resolves the global context, so the card form
-            // must use the global context when 3DS is on; a scoped context throws INIT_REQUIRED.
             this.contextId = this.is3DSecureEnabled() ? undefined : crypto.randomUUID();
-            // chAdapter is shared across renderers; clear any scoped id left by another form (e.g. ACH)
             chAdapter.setContextId(this.contextId);
 
             await chAdapter.initSdk(
@@ -258,7 +254,6 @@ define(
 
 				this.setPaymentPayload(this.paymentSessionData["sessionId"]);
 
-				// 3DS already ran in submitIframe(), before the card was submitted
 				this.endIframeFlow();
 				this.placeOrderClick();
 			},
@@ -276,7 +271,6 @@ define(
 			},
 
 		run3DSecure: async function () {
-			// SDK 5 MERCHANT flow: device init on the entered card, then authenticate with its result
 			const threeDsConfig = await chAdapter.threeDsInitialize();
 			const {transactionState, authenticationTransactionId} = await window.fiserv.components.threeDSecure(threeDsConfig);
 			if (transactionState.toUpperCase() === "DECLINED") {

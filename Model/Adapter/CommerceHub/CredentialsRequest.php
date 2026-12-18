@@ -207,7 +207,7 @@ class CredentialsRequest
             if (isset($sessionData[self::KEY_SHIPPING_ADDRESS])) {
                 $payload[self::KEY_SHIPPING_ADDRESS] = $sessionData[self::KEY_SHIPPING_ADDRESS];
             }
-            // billingAddress and customer feed 3-D Secure; set once here, so the frontend does not pass them to submit()
+            // billingAddress and customer needed for 3DS transactions
             if (!empty($sessionData[self::KEY_BILLING_ADDRESS])) {
                 $payload[self::KEY_BILLING_ADDRESS] = $sessionData[self::KEY_BILLING_ADDRESS];
             }
