@@ -96,7 +96,7 @@ define([
                 fullScreenLoader.startLoader();
                 $('#googlepay-button-container').empty();
 
-                const creds = await chSession({ merchantName: config.storeName, paymentCode: this.getCode() });
+                const creds = await chSession({merchantName: config.storeName, paymentCode: this.getCode()});
                 if (!creds?.ch_credentials) {
                     throw new Error($t('Error creating payment session'));
                 }
@@ -115,34 +115,57 @@ define([
             }
         },
 
-        mountGooglePayComponent: async function (config) {
+        /**
+         * SDK v5 removed components.googlePay; Google Pay is web-component only (<fiserv-google-pay-button>).
+         * The context already created by chAdapter.initSdk() is handed to the element.
+         */
+        mountGooglePayComponent: function (config) {
             const buttonColor = config.googlepayButtonStyle ?? 'black';
-            const buttonType  = config.googlepayButtonType  ?? 'buy';
-            const googlepayComponent = await window.fiserv.components.googlePay({
-                data: {
-                    button: {
-                        parentElementId: 'googlepay-button-container',
-                        color: buttonColor,
-                        type:  buttonType,
-                        buttonSizeMode: 'fill'
-                    }
-                },
-                hooks: {
-                    onApprove: (data) => {
-                        this.onGooglePaySuccess(null, data);
-                    },
-                    onCancel: function () {
-                    },
-                    onError: () => {
-                        this.showError($t('Error during Google Pay checkout'));
-                    }
-                }
+            const buttonType = config.googlepayButtonType ?? 'buy';
+            // find the empty .html container defined in googlepay-form.hmtl
+            const container = document.querySelector('#googlepay-button-container');
+
+            // Checks if SDK loads and registers the googlepay tag (fiserv-google-pay-button)
+            if (!globalThis.customElements || !globalThis.customElements.get('fiserv-google-pay-button')) {
+                throw new Error($t('Google Pay is not supported by the loaded payment SDK.'));
+            }
+
+            //checks to see if .html googlepay-button-container is on the page
+            if (!container) {
+                throw new Error($t('Google Pay button container was not found.'));
+            }
+
+            // Get the checkout context from the SDK
+            const context = globalThis.fiserv && typeof globalThis.fiserv.context === 'function' ?
+                globalThis.fiserv.context() :
+                undefined;
+
+            if (!context) {
+                throw new Error($t('Google Pay checkout context is unavailable.'));
+            }
+
+            // create google-pay button element in memory
+            const buttonElement = document.createElement('fiserv-google-pay-button'); //browser will render the Google Pay button as a web component
+
+            buttonElement.setAttribute('color', buttonColor);
+            buttonElement.setAttribute('type', buttonType);
+
+            // The success event carries no detail; the session already holds the wallet data.
+            buttonElement.addEventListener('fiserv-google-pay-success', () => {
+                this.onGooglePaySuccess(null, {paymentMethod: 'GOOGLE_PAY'}); //saves sessionId and places the magento order
+            });
+            buttonElement.addEventListener('fiserv-google-pay-error', () => {
+                this.showError($t('Error during Google Pay checkout'));
             });
 
-            if (googlepayComponent) {
-                this.googlepayComponent = googlepayComponent;
-                this.googlepayInitialized = true;
-            }
+            //we give the session/comtext to the button
+            buttonElement.provideContext(context);
+
+            //place the new google-pay button-tag into the container
+            container.replaceChildren(buttonElement);
+
+            this.googlepayComponent = buttonElement;
+            this.googlepayInitialized = true;
         },
 
         getPaymentConfig: function () {
@@ -150,7 +173,7 @@ define([
         },
 
         showError: function (message) {
-            globalMessageList.addErrorMessage({ message: message });
+            globalMessageList.addErrorMessage({message: message});
         },
 
         watchPaymentMethods: function () {

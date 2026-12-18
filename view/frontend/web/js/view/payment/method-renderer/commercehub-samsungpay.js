@@ -99,32 +99,45 @@ define([
 			}
 		},
 
-		mountSamsungPayComponent: async function (config) {
+		/**
+		 * SDK v5 removed components.samsungPay; Samsung Pay is web-component only (<fiserv-samsung-pay-button>).
+		 * The context already created by chAdapter.initSdk() is handed to the element.
+		 */
+		mountSamsungPayComponent: function (config) {
 			const buttonStyle = this.getButtonStyle(config);
+			const container = document.querySelector('#samsungpay-button-container');
 
-			const samsungComponent = await window.fiserv.components.samsungPay({
-				data: {
-					button: {
-						parentElementId: 'samsungpay-button-container',
-						color: buttonStyle
-					}
-				},
-				hooks: {
-					onApprove: (data) => {
-						this.onSamsungPaySuccess(null, data);
-					},
-					onCancel: function () {},
-					onError: () => {
-						this.showError($t('Error during Samsung Pay checkout'));
-					}
-				}
-			});
-
-			if (samsungComponent) {
-				this.samsungPayComponent = samsungComponent;
-				this.samsungPayInitialized = true;
-				this.attachContainerClickGuards();
+			if (!globalThis.customElements || !globalThis.customElements.get('fiserv-samsung-pay-button')) {
+				throw new Error($t('Samsung Pay is not supported by the loaded payment SDK.'));
 			}
+
+			if (!container) {
+				throw new Error($t('Samsung Pay button container was not found.'));
+			}
+
+			const context = globalThis.fiserv && typeof globalThis.fiserv.context === 'function' ?
+				globalThis.fiserv.context() :
+				undefined;
+
+			if (!context) {
+				throw new Error($t('Samsung Pay checkout context is unavailable.'));
+			}
+
+			const buttonElement = document.createElement('fiserv-samsung-pay-button');
+
+			buttonElement.setAttribute('color', buttonStyle);
+			// The success event carries no detail; the session already holds the wallet data.
+			buttonElement.addEventListener('fiserv-samsung-pay-success', () => {
+				this.onSamsungPaySuccess(null, { paymentMethod: 'SAMSUNG_PAY' });
+			});
+			buttonElement.addEventListener('fiserv-samsung-pay-error', () => {
+				this.showError($t('Error during Samsung Pay checkout'));
+			});
+			buttonElement.provideContext(context);
+			container.replaceChildren(buttonElement);
+			this.samsungPayComponent = buttonElement;
+			this.samsungPayInitialized = true;
+			this.attachContainerClickGuards();
 		},
 
 		attachContainerClickGuards: function () {

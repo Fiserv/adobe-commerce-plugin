@@ -269,7 +269,8 @@ define([
             });
 
             pazeButtonElement.addEventListener('fiserv-paze-error', (event) => {
-                const detail = event?.detail || {};
+                // SDK v5 wraps Paze errors in an UNKNOWN_ERROR GeneralError; the Paze error is its cause.
+                const detail = event?.detail?.cause || event?.detail || {};
                 if (detail?.description === 'Paze operation cancelled') {
                     this.handlePazeCancel();
                     return;
@@ -314,7 +315,7 @@ define([
         },
 
         handlePazeError: function (error) {
-            const message = error?.message || error?.description || error;
+            const message = error?.description || error?.message || error;
             globalMessageList.addErrorMessage({
                 message: $t('Paze payment error: ') + message
             });
