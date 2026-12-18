@@ -394,6 +394,18 @@ define([
 			}
 
 			return await this.sdcv2Form.getSurchargeEstimate({ billingAddress });
+		},
+
+		/**
+		 * Starts 3DS for the card entered in the form; the result is passed to fiserv.components.threeDSecure().
+		 * Billing address is not passed because the session already carries it.
+		 */
+		threeDsInitialize: async function () {
+			if (typeof this.sdcv2Form === "undefined" || typeof this.sdcv2Form.threeDSDeviceInitialize !== 'function') {
+				throw new Error($t('Payment form not initialized.'));
+			}
+
+			return await this.sdcv2Form.threeDSDeviceInitialize();
 		}
 	};
 });

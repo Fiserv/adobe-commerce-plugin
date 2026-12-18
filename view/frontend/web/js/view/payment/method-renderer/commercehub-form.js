@@ -148,14 +148,19 @@ define(
 
         initCheckoutSdk: async function(credentials)
         {
+            // billingAddress and customer come from chSession's own payload, in the shape sessions/create expects;
+            // 3-D Secure relies on them being set on the session
             const credsResponse = await chSession({
                 threeDSecure: this.is3DSecureEnabled(),
-                billingAddress: this.buildBillingAddressValues(),
                 paymentCode: this.code
             });
 
             this.paymentSessionData = credsResponse['ch_credentials'];
-            this.contextId = crypto.randomUUID();
+            // SDK 5.0.x components.threeDSecure() only resolves the global context, so the card form
+            // must use the global context when 3DS is on; a scoped context throws INIT_REQUIRED.
+            this.contextId = this.is3DSecureEnabled() ? undefined : crypto.randomUUID();
+            // chAdapter is shared across renderers; clear any scoped id left by another form (e.g. ACH)
+            chAdapter.setContextId(this.contextId);
 
             await chAdapter.initSdk(
                 window.checkoutConfig.payment[this.code],
@@ -245,24 +250,15 @@ define(
                     return;
                 }
 
-                if (!this.contextId) {
+                if (!this.is3DSecureEnabled() && !this.contextId) {
                     this.iframeRunFailure($t("Context ID not established. Please try again."));
                     this.endIframeFlow();
                     return;
-                }   
+                }
 
 				this.setPaymentPayload(this.paymentSessionData["sessionId"]);
 
-				try {
-					if (this.is3DSecureEnabled()) {
-						await this.run3DSecure();
-					}
-				} catch (error) {
-					this.iframeRunFailure(error.message);
-					this.endIframeFlow();
-					return;
-				}
-
+				// 3DS already ran in submitIframe(), before the card was submitted
 				this.endIframeFlow();
 				this.placeOrderClick();
 			},
@@ -280,8 +276,9 @@ define(
 			},
 
 		run3DSecure: async function () {
-			const threeDSConfig = chAdapter.contextId ? { context: window.fiserv.context(chAdapter.contextId) } : undefined;
-			const {transactionState, authenticationTransactionId} = await window.fiserv.components.threeDSecure(threeDSConfig);
+			// SDK 5 MERCHANT flow: device init on the entered card, then authenticate with its result
+			const threeDsConfig = await chAdapter.threeDsInitialize();
+			const {transactionState, authenticationTransactionId} = await window.fiserv.components.threeDSecure(threeDsConfig);
 			if (transactionState.toUpperCase() === "DECLINED") {
 					throw new Error($t('3D-Secure authentication failure.'));
 				}
@@ -566,6 +563,18 @@ define(
 			submitIframe: async function() {
 				if (this.isPlaceOrderActionAllowed() === true && additionalValidators.validate()) {
 					fullScreenLoader.startLoader();
+
+					// With a MERCHANT session, 3DS must run on the entered card before any submit()
+					if (this.is3DSecureEnabled()) {
+						// clear the result of an earlier attempt so a stale id is never sent
+						this.set3DSecurePayload(undefined);
+						try {
+							await this.run3DSecure();
+						} catch (error) {
+							this.iframeRunFailure(error.message);
+							return;
+						}
+					}
 
 					// Perform account verification as a discrete step before the main card capture
 					if (window.checkoutConfig.payment[this.code]['accountVerificationEnabled']) {

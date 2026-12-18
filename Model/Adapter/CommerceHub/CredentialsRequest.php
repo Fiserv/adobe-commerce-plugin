@@ -207,6 +207,14 @@ class CredentialsRequest
             if (isset($sessionData[self::KEY_SHIPPING_ADDRESS])) {
                 $payload[self::KEY_SHIPPING_ADDRESS] = $sessionData[self::KEY_SHIPPING_ADDRESS];
             }
+            // billingAddress and customer feed 3-D Secure; set once here, so the frontend does not pass them to submit()
+            if (!empty($sessionData[self::KEY_BILLING_ADDRESS])) {
+                $payload[self::KEY_BILLING_ADDRESS] = $sessionData[self::KEY_BILLING_ADDRESS];
+            }
+            $customer = $this->buildCustomer($sessionData[self::KEY_CUSTOMER] ?? []);
+            if (!empty($customer)) {
+                $payload[self::KEY_CUSTOMER] = $customer;
+            }
             $merchantCountry = $this->getMerchantCountry();
             if ($merchantCountry) {
                 $payload[self::KEY_DYNAMIC_DESCRIPTORS]['address'] = [self::KEY_COUNTRY => $merchantCountry];
@@ -216,6 +224,18 @@ class CredentialsRequest
             }
             return $payload;
         }
+	/**
+	 * Keep only the buyer fields sessions/create accepts; the frontend's Magento customer id is not one of them.
+	 */
+	private function buildCustomer($customerData): array {
+		if (!is_array($customerData)) {
+			return [];
+		}
+		$customer = array_intersect_key($customerData, array_flip(['firstName', 'lastName', 'email']));
+		return array_filter($customer, function ($value) {
+			return is_string($value) && trim($value) !== '';
+		});
+	}
 	/**
 	 * Merchant's country (Store Information > Country), falling back to General > Default Country.
 	 * The SDK rejects sdkData sessions whose config lacks dynamicDescriptors.address.country.

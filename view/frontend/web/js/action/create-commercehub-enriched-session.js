@@ -31,20 +31,27 @@ define(
 				return;
 			}
 
+			const bill = quote.billingAddress();
+
+			// same shape as shippingAddress: names at the top level, location under "address"
 			let addr = {
-				"city" : quote.billingAddress().city,
-				"stateOrProvince" : getRegionCode(quote.billingAddress()) || quote.billingAddress().region,
-				"postalCode" : quote.billingAddress().postcode,
-				"country" : quote.billingAddress().countryId
+				"firstName" : bill.firstname || undefined,
+				"lastName" : bill.lastname || undefined,
+				"address" : {
+					"city" : bill.city || undefined,
+					"stateOrProvince" : getRegionCode(bill) || bill.region || undefined,
+					"postalCode" : bill.postcode || undefined,
+					"country" : bill.countryId || undefined
+				}
 			};
 
-			if (quote.billingAddress().street[0])
+			if (bill.street && bill.street[0])
 			{
-				addr["street"] = quote.billingAddress().street[0];
+				addr.address["street"] = bill.street[0];
 			}
-			if (quote.billingAddress().street[1])
+			if (bill.street && bill.street[1])
 			{
-				addr["houseNumberOrName"] = quote.billingAddress().street[1];
+				addr.address["houseNumberOrName"] = bill.street[1];
 			}
 
 			return addr;
