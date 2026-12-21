@@ -34,9 +34,6 @@ class CredentialsRequest
 	const KEY_BILLING_ADDRESS = "billingAddress";
 	const KEY_SHIPPING_ADDRESS = "shippingAddress";
 	const KEY_3DS = "threeDSecure";
-	const KEY_PAYMENT_TOKEN = "paymentToken";
-	const KEY_SOURCE = "source";
-	const PAYMENT_TOKEN_SOURCE_TYPE = "PaymentToken";
 	const KEY_CHECKOUT_INTERACTIONS = 'checkoutInteractions';
 	const KEY_TRANSACTION_DETAILS = "transactionDetails";
 	const KEY_AUTHENTICATION_3DS = "authentication3DS";
@@ -219,9 +216,9 @@ class CredentialsRequest
                 $payload[self::KEY_CUSTOMER] = $customer;
             }
             // stored card for 3DS on a vault checkout: the session must carry the token that is charged
-            if (!empty($sessionData[self::KEY_PAYMENT_TOKEN])) {
-                $payload[self::KEY_SOURCE] = $this->buildPaymentTokenSource(
-                    (string) $sessionData[self::KEY_PAYMENT_TOKEN],
+            if (!empty($sessionData["paymentToken"])) {
+                $payload["source"] = $this->buildPaymentTokenSource(
+                    (string) $sessionData["paymentToken"],
                     (string) ($sessionData[self::KEY_CUSTOMER][self::KEY_CUSTOMER_ID_COMMERCEHUB] ?? '')
                 );
             }
@@ -265,7 +262,7 @@ class CredentialsRequest
 			$year = '20' . $year;
 		}
 		return [
-			"sourceType" => self::PAYMENT_TOKEN_SOURCE_TYPE,
+			"sourceType" => "PaymentToken",
 			"tokenData" => $tokenData,
 			"tokenSource" => $details["tokenSource"] ?? "TRANSARMOR",
 			"card" => ["expirationMonth" => $month, "expirationYear" => $year],
