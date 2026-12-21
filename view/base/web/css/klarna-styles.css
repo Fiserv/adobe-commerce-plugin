@@ -1,0 +1,12 @@
+.fiserv-klarna-logo {
+	height: 30px;
+	display: inline-block;
+	vertical-align: middle;
+	transform: translateX(-10px);
+}
+
+#klarna-button-container {
+	margin: 15px 0;
+	width: 100%;
+	min-height: 48px;
+}

@@ -17,6 +17,9 @@
                 <value id="paze-sdk" type="host">https://checkout.wallet.cat.earlywarning.io</value>
 				<value id="cashapp-sdk-sandbox" type="host">https://sandbox.kit.cash.app</value>
 				<value id="cashapp-sdk-prod" type="host">https://kit.cash.app</value>
+				<value id="klarna-sdk-playground" type="host">https://js.playground.klarna.com</value>
+				<value id="klarna-sdk" type="host">https://js.klarna.com</value>
+				<value id="klarna-cdn" type="host">https://x.klarnacdn.net</value>
                 <value id="afterpay-sandbox" type="host">https://portal.sandbox.afterpay.com</value>
                 <value id="afterpay-production" type="host">https://portal.afterpay.com</value>
             </values>
@@ -38,6 +41,11 @@
 				<value id="cashapp-analytics" type="host">https://api.lab.amplitude.com</value>
 				<value id="cashapp-api-sandbox" type="host">https://sandbox.api.cash.app</value>
 				<value id="cashapp-api-prod" type="host">https://api.cash.app</value>
+				<value id="klarna-sdk" type="host">https://js.klarna.com</value>
+				<value id="klarna-api" type="host">*.klarna.com</value>
+				<value id="klarna-services" type="host">*.klarnaservices.com</value>
+				<value id="klarna-events" type="host">*.klarnaevt.com</value>
+				<value id="klarna-cdn" type="host">https://x.klarnacdn.net</value>
                 <value id="afterpay-sandbox" type="host">https://portal.sandbox.afterpay.com</value>
                 <value id="afterpay-production" type="host">https://portal.afterpay.com</value>
             </values>
@@ -56,6 +64,8 @@
 				<value id="paze-sdk" type="host">https://checkout.wallet.cat.earlywarning.io</value>
 				<value id="cashapp-sdk-sandbox" type="host">https://sandbox.kit.cash.app</value>
 				<value id="cashapp-sdk-prod" type="host">https://kit.cash.app</value>
+				<value id="klarna-frames" type="host">*.klarna.com</value>
+				<value id="klarna-cdn" type="host">https://x.klarnacdn.net</value>
                 <value id="afterpay-sandbox" type="host">https://portal.sandbox.afterpay.com</value>
                 <value id="afterpay-production" type="host">https://portal.afterpay.com</value>
             </values>
@@ -71,11 +81,14 @@
 				<value id="cashapp-cdn" type="host">https://cash-f.squarecdn.com</value>
 				<value id="cashapp-qr-sandbox" type="host">https://sandbox.api.cash.app</value>
 				<value id="cashapp-qr-prod" type="host">https://api.cash.app</value>
+				<value id="klarna-cdn" type="host">https://x.klarnacdn.net</value>
+				<value id="klarna-images" type="host">*.klarna.com</value>
 			</values>
 		</policy>
 		<policy id="font-src">
 			<values>
 				<value id="cashapp-cdn" type="host">https://cash-f.squarecdn.com</value>
+				<value id="klarna-cdn" type="host">https://x.klarnacdn.net</value>
 			</values>
 		</policy>
 		<policy id="style-src">
@@ -83,6 +96,7 @@
 				<value id="cashapp-sdk-sandbox" type="host">https://sandbox.kit.cash.app</value>
 				<value id="cashapp-sdk-prod" type="host">https://kit.cash.app</value>
 				<value id="cashapp-cdn" type="host">https://cash-f.squarecdn.com</value>
+				<value id="klarna-cdn" type="host">https://x.klarnacdn.net</value>
             </values>
         </policy>
         <policy id="form-action">

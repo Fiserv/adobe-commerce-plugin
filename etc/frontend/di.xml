@@ -18,6 +18,7 @@
 				<item name="fiserv_paze" xsi:type="object">Fiserv\Payments\Model\Config\Paze\ConfigProvider</item>
 			<item name="fiserv_googlepay" xsi:type="object">Fiserv\Payments\Model\Config\GooglePay\ConfigProvider</item>
                 <item name="fiserv_cashapp" xsi:type="object">Fiserv\Payments\Model\Config\CashApp\ConfigProvider</item>
+				<item name="fiserv_klarna" xsi:type="object">Fiserv\Payments\Model\Config\Klarna\ConfigProvider</item>
 				<item name="fiserv_afterpay" xsi:type="object">Fiserv\Payments\Model\Config\Afterpay\ConfigProvider</item>
 			</argument>
 		</arguments>

@@ -10,15 +10,24 @@ use Magento\Framework\Model\ResourceModel\Db\VersionControl\AbstractDb;
 
 class VaultPaymentTokenUtils extends AbstractDb
 {
-	/** Include inactive/hidden tokens: neither consent nor merchant changes may replace the first token. */
 	public function getFirstCashAppToken(int $customerId, bool $forUpdate = false): ?array
+	{
+		return $this->getFirstToken($customerId, 'fiserv_cashapp', $forUpdate);
+	}
+
+	public function getFirstKlarnaToken(int $customerId, bool $forUpdate = false): ?array
+	{
+		return $this->getFirstToken($customerId, 'fiserv_klarna', $forUpdate);
+	}
+
+	private function getFirstToken(int $customerId, string $paymentMethodCode, bool $forUpdate): ?array
 	{
 		if ($customerId <= 0) {
 			return null;
 		}
 		$select = $this->getConnection()->select()->from($this->getMainTable())
 			->where('customer_id = ?', $customerId)
-			->where('payment_method_code = ?', 'fiserv_cashapp')
+			->where('payment_method_code = ?', $paymentMethodCode)
 			->order('entity_id ASC')->limit(1);
 		if ($forUpdate) {
 			$select->forUpdate(true);

@@ -46,6 +46,9 @@
 		<method name="fiserv_cashapp">
 			<allow_multiple_address>0</allow_multiple_address>
 		</method>
+		<method name="fiserv_klarna">
+			<allow_multiple_address>0</allow_multiple_address>
+		</method>
 		<method name="fiserv_pay_by_link">
 			<allow_multiple_address>0</allow_multiple_address>
 		</method>
