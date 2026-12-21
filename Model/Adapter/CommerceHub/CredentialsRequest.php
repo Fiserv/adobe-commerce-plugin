@@ -6,7 +6,6 @@ use Fiserv\Payments\Model\Adapter\CommerceHub\ChHttpAdapter;
 use Magento\Store\Model\StoreManagerInterface;
 use Fiserv\Payments\Logger\MultiLevelLogger;
 use Fiserv\Payments\Model\System\Utils\VaultPaymentTokenUtils;
-use Fiserv\Payments\Model\System\Utils\PaymentTokenUtil;
 use Fiserv\Payments\Lib\CommerceHub\Model\DynamicDescriptors;
 use Fiserv\Payments\Lib\CommerceHub\Model\Address;
 use Magento\Framework\App\Config\ScopeConfigInterface;
@@ -217,24 +216,8 @@ class CredentialsRequest
                 $payload[self::KEY_CUSTOMER] = $customer;
             }
             // stored card for 3DS on a vault checkout: the session must carry the token that is charged
-            // the source comes from the customer's own vault record (CreateSession sets the id), never from the browser
-            if (!empty($sessionData["paymentToken"])) {
-                $tokenData = (string) $sessionData["paymentToken"];
-                $customerId = (string) ($sessionData[self::KEY_CUSTOMER][self::KEY_CUSTOMER_ID_COMMERCEHUB] ?? '');
-                $token = $this->vaultUtils->getByGatewayToken($tokenData, self::CODE_PAYMENT_METHOD_COMMERCEHUB, $customerId)[0] ?? null;
-                $details = ($token && PaymentTokenUtil::getTokenDataFromPersistenceFormat($token["gateway_token"]) === $tokenData)
-                    ? json_decode($token["details"], true) : null;
-                if (empty($details["expirationDate"]) || strpos($details["expirationDate"], '/') === false) {
-                    throw new \Exception("Unable to locate payment token for Commercehub payment session with source.");
-                }
-                list($month, $year) = explode('/', $details["expirationDate"]);
-                $payload["source"] = [
-                    "sourceType" => "PaymentToken",
-                    "tokenData" => $tokenData,
-                    "tokenSource" => $details["tokenSource"] ?? "TRANSARMOR",
-                    // CommerceHub requires a 4-digit year; older tokens may be stored with 2 digits
-                    "card" => ["expirationMonth" => $month, "expirationYear" => strlen($year) === 2 ? '20' . $year : $year],
-                ];
+            if (!empty($sessionData["source"])) {
+                $payload["source"] = $sessionData["source"];
             }
             $merchantCountry = $this->getMerchantCountry();
             if ($merchantCountry) {

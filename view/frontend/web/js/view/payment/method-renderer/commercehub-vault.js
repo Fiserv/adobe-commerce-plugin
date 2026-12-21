@@ -432,7 +432,12 @@ define([
 				paymentCode: this.getCode()
 			};
 			if (paymentToken) {
-				sessionParams.paymentToken = paymentToken;
+				sessionParams.source = {
+					sourceType: 'PaymentToken',
+					tokenData: paymentToken,
+					tokenSource: this.getTokenSource(),
+					card: { expirationMonth: this.getExpirationMonth(), expirationYear: this.getExpirationYear() }
+				};
 			}
 			const credsResponse = await chSession(sessionParams);
 
