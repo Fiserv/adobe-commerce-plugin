@@ -6,6 +6,7 @@ use Fiserv\Payments\Model\Adapter\CommerceHub\ChHttpAdapter;
 use Magento\Store\Model\StoreManagerInterface;
 use Fiserv\Payments\Logger\MultiLevelLogger;
 use Fiserv\Payments\Model\System\Utils\VaultPaymentTokenUtils;
+use Fiserv\Payments\Model\System\Utils\PaymentTokenUtil;
 use Fiserv\Payments\Lib\CommerceHub\Model\DynamicDescriptors;
 use Fiserv\Payments\Lib\CommerceHub\Model\Address;
 use Magento\Framework\App\Config\ScopeConfigInterface;
@@ -216,11 +217,24 @@ class CredentialsRequest
                 $payload[self::KEY_CUSTOMER] = $customer;
             }
             // stored card for 3DS on a vault checkout: the session must carry the token that is charged
+            // the source comes from the customer's own vault record (CreateSession sets the id), never from the browser
             if (!empty($sessionData["paymentToken"])) {
-                $payload["source"] = $this->buildPaymentTokenSource(
-                    (string) $sessionData["paymentToken"],
-                    (string) ($sessionData[self::KEY_CUSTOMER][self::KEY_CUSTOMER_ID_COMMERCEHUB] ?? '')
-                );
+                $tokenData = (string) $sessionData["paymentToken"];
+                $customerId = (string) ($sessionData[self::KEY_CUSTOMER][self::KEY_CUSTOMER_ID_COMMERCEHUB] ?? '');
+                $token = $this->vaultUtils->getByGatewayToken($tokenData, self::CODE_PAYMENT_METHOD_COMMERCEHUB, $customerId)[0] ?? null;
+                $details = ($token && PaymentTokenUtil::getTokenDataFromPersistenceFormat($token["gateway_token"]) === $tokenData)
+                    ? json_decode($token["details"], true) : null;
+                if (empty($details["expirationDate"]) || strpos($details["expirationDate"], '/') === false) {
+                    throw new \Exception("Unable to locate payment token for Commercehub payment session with source.");
+                }
+                list($month, $year) = explode('/', $details["expirationDate"]);
+                $payload["source"] = [
+                    "sourceType" => "PaymentToken",
+                    "tokenData" => $tokenData,
+                    "tokenSource" => $details["tokenSource"] ?? "TRANSARMOR",
+                    // CommerceHub requires a 4-digit year; older tokens may be stored with 2 digits
+                    "card" => ["expirationMonth" => $month, "expirationYear" => strlen($year) === 2 ? '20' . $year : $year],
+                ];
             }
             $merchantCountry = $this->getMerchantCountry();
             if ($merchantCountry) {
@@ -242,31 +256,6 @@ class CredentialsRequest
 		return array_filter($customer, function ($value) {
 			return is_string($value) && trim($value) !== '';
 		});
-	}
-	/**
-	 * Build a PaymentToken source from the customer's own vault record; the browser only names the token,
-	 * so a token that does not belong to the logged-in customer (set server-side by CreateSession) is rejected.
-	 */
-	private function buildPaymentTokenSource(string $tokenData, string $customerId): array {
-		$token = $this->vaultUtils->getByGatewayToken($tokenData, self::CODE_PAYMENT_METHOD_COMMERCEHUB, $customerId);
-		if (empty($token)) {
-			throw new \Exception("Unable to locate payment token for Commercehub payment session with source.");
-		}
-		$details = json_decode($token[0]["details"], true);
-		if (!is_array($details) || !isset($details["expirationDate"]) || strpos($details["expirationDate"], '/') === false) {
-			throw new \Exception("Unable to locate payment token expiration date for Commercehub payment session with source.");
-		}
-		list($month, $year) = explode('/', $details["expirationDate"]);
-		// CommerceHub requires a 4-digit year; older tokens may be stored with 2 digits
-		if (strlen($year) === 2 && ctype_digit($year)) {
-			$year = '20' . $year;
-		}
-		return [
-			"sourceType" => "PaymentToken",
-			"tokenData" => $tokenData,
-			"tokenSource" => $details["tokenSource"] ?? "TRANSARMOR",
-			"card" => ["expirationMonth" => $month, "expirationYear" => $year],
-		];
 	}
 	/**
 	 * Merchant's country (Store Information > Country), falling back to General > Default Country.
